@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10182b">
+<title>همراه هوشمند | سامانه یادگیری پیشرفته</title>
+<style>
+:root{--bg:#0b1120;--surface:#121d32;--surface2:#192844;--line:#2b3d5e;--text:#f3f6ff;--muted:#aab8d0;--accent:#65dfbd;--accent2:#8da9ff;--bad:#ff8585;--good:#7ce0a8;--shadow:0 16px 45px #0004}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% -15%,#233b60 0,transparent 42%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;line-height:1.85}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:10px 15px;background:var(--surface2);color:var(--text)}button:hover{filter:brightness(1.15)}button.primary{background:linear-gradient(110deg,var(--accent),var(--accent2));color:#071323;border:0;font-weight:bold}button.ghost{background:transparent}button.danger{color:var(--bad)}input,select,textarea{width:100%;padding:11px 12px;border-radius:11px;border:1px solid var(--line);background:#0b1426;color:var(--text);outline:none}input:focus,select:focus,textarea:focus{border-color:var(--accent)}textarea{min-height:110px;resize:vertical}
+header{position:sticky;top:0;z-index:5;background:#0b1120ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}.top{max-width:1200px;margin:auto;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:900;font-size:22px}.brand span{color:var(--accent)}.topright{display:flex;gap:8px;align-items:center}.pill{font-size:12px;border:1px solid var(--line);border-radius:30px;padding:5px 10px;color:var(--muted)}
+.layout{max-width:1200px;margin:22px auto;padding:0 16px;display:grid;grid-template-columns:235px minmax(0,1fr);gap:18px}.sidebar{align-self:start;position:sticky;top:80px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px}.navbtn{display:flex;align-items:center;gap:10px;width:100%;text-align:right;margin:4px 0;background:transparent;border-color:transparent}.navbtn.active{background:var(--surface2);border-color:var(--line);color:var(--accent)}.content{min-width:0}.hero{padding:24px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(120deg,#1a3150,#142139);box-shadow:var(--shadow);margin-bottom:16px}.hero h1{font-size:26px;margin:0}.hero p{color:var(--muted);margin:5px 0 14px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{background:#0c1729a8;border:1px solid #ffffff18;border-radius:13px;padding:10px}.stat b{display:block;font-size:22px;color:var(--accent)}.stat span{font-size:12px;color:var(--muted)}
+.page{display:none}.page.active{display:block}.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}.card h2{margin:0 0 8px;font-size:20px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;font-size:13px;color:var(--muted);margin:5px 0}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}.actions button{flex:1}.result{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);background:#0b1426;border-radius:13px;padding:14px;margin-top:12px;min-height:50px}.notice{padding:10px 13px;border-right:3px solid var(--accent);background:#102a35;border-radius:9px;color:#d8fff3;font-size:13px;margin:10px 0}.warning{border-right-color:#e8bd69;background:#2a2415;color:#ffedc5}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.feature{background:linear-gradient(145deg,var(--surface2),var(--surface));padding:15px;border:1px solid var(--line);border-radius:14px;transition:transform .18s,border-color .18s}.feature:hover{transform:translateY(-2px);border-color:var(--accent)}.card{box-shadow:0 8px 24px #00000012}.field input[type=checkbox]{display:inline-block}.cards label{display:flex;gap:7px;align-items:center;background:var(--surface);padding:8px;border-radius:9px;border:1px solid var(--line)}.feature strong{display:block;margin-bottom:3px}.chatlog{display:flex;flex-direction:column;gap:9px;max-height:430px;overflow:auto}.bubble{max-width:90%;padding:11px 13px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}.bubble.user{align-self:flex-start;background:#263c60}.bubble.bot{align-self:flex-end;background:#123a39;border:1px solid #28615a}.qitem{padding:13px;border:1px solid var(--line);border-radius:13px;margin:10px 0}.qitem label{display:flex;gap:8px;align-items:flex-start;color:var(--text);font-size:14px}.qitem input{width:auto;margin-top:7px}.tag{display:inline-block;font-size:11px;color:var(--accent);border:1px solid #397064;border-radius:20px;padding:2px 8px;margin:2px}.table{width:100%;border-collapse:collapse}.table td,.table th{padding:9px;border-bottom:1px solid var(--line);text-align:right}.empty{text-align:center;padding:25px;color:var(--muted)}footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}.mobilebar{display:none}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.sidebar{position:static;display:flex;overflow:auto;gap:5px;padding:7px}.navbtn{width:auto;white-space:nowrap;flex:none;padding:8px 10px}.navbtn span:last-child{display:none}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.top{align-items:flex-start}.topright{flex-direction:column;align-items:flex-end}.grid{grid-template-columns:1fr}.hero{padding:17px}.hero h1{font-size:22px}.card{padding:14px}.layout{margin-top:12px}}
+
+body.light-mode{--bg:#edf2f8;--surface:#fff;--surface2:#e7eef8;--line:#c8d4e5;--text:#142033;--muted:#52627a;background:var(--bg)}
+:root{--accent:#65dfbd}
+body.accent-blue{--accent:#72a7ff}body.accent-purple{--accent:#c19aff}body.accent-orange{--accent:#ffb66d}
+body.large-text{font-size:18px}body.xlarge-text{font-size:20px}
+#quizTimer{font-weight:bold;font-size:18px}
+.report-row{display:grid;grid-template-columns:1.3fr .7fr .7fr;gap:8px;align-items:center;padding:10px;border-bottom:1px solid var(--line)}
+.progress{height:9px;background:#26364f;border-radius:10px;overflow:hidden}.progress>span{display:block;height:100%;background:var(--accent)}
+@media(max-width:520px){.report-row{grid-template-columns:1fr 1fr}.report-row>*:last-child{grid-column:1/-1}}
+@media print{body{background:#fff!important;color:#111!important}header,.sidebar,footer,.actions,.topright{display:none!important}.layout{display:block!important;max-width:none;margin:0;padding:0}.page{display:none!important}.page.active{display:block!important}.card,.hero{background:#fff!important;color:#111!important;border:1px solid #bbb;box-shadow:none;break-inside:avoid}.muted,.small{color:#333!important}button{display:none!important}#quizTimer{display:none!important}.result,.qitem{background:#fff!important;color:#111!important;border-color:#bbb!important}}
+.lesson-step{border-right:3px solid var(--accent);padding:10px 13px;margin:8px 0;background:var(--surface2);border-radius:10px}.mastery-low{color:#ffb66d}.mastery-high{color:#7ce0a8}.timer-big{font-size:34px;font-weight:900;text-align:center;color:var(--accent)}.chip{display:inline-block;padding:3px 9px;border:1px solid var(--line);border-radius:20px;margin:3px;font-size:12px}.plan-review{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;padding:10px;background:var(--surface2);border-radius:12px}.plan-review .field{min-width:0}.plan-review textarea{min-height:64px}@media(max-width:520px){.plan-review{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand">همراه <span>هوشمند</span></div><div class="topright"><span class="pill" id="apiBadge">هوش مصنوعی آنلاین: هنوز متصل نیست</span><button class="ghost" onclick="showPage('settings')">⚙ تنظیمات</button></div></div></header>
+<div class="layout">
+<aside class="sidebar">
+<button class="navbtn active" data-page="home">🏠 <span>داشبورد</span></button>
+<button class="navbtn" data-page="academy">🎓 <span>آکادمی همه درس‌ها</span></button>
+<button class="navbtn" data-page="advisor">💬 <span>مشاور تحصیلی</span></button>
+<button class="navbtn" data-page="solver">📷 <span>حل سؤال</span></button>
+<button class="navbtn" data-page="quiz">📝 <span>آزمون‌ساز</span></button>
+<button class="navbtn" data-page="reports">📊 <span>کارنامه و تحلیل</span></button>
+<button class="navbtn" data-page="planner">📅 <span>برنامه‌ریز</span></button>
+<button class="navbtn" data-page="focus">⏱ <span>تمرکز و مطالعه</span></button>
+<button class="navbtn" data-page="goals">🎯 <span>هدف‌ها</span></button>
+<button class="navbtn" data-page="flashcards">🧠 <span>فلش‌کارت</span></button>
+<button class="navbtn" data-page="language">🌍 <span>آزمایشگاه زبان</span></button>
+<button class="navbtn" data-page="notes">📚 <span>یادداشت‌ها</span></button>
+<button class="navbtn" data-page="history">🕘 <span>تاریخچه</span></button>
+<button class="navbtn" data-page="settings">⚙ <span>تنظیمات</span></button>
+</aside>
+<main class="content">
+<section id="home" class="page active">
+<div class="hero"><h1>یادگیری هوشمند، قدم‌به‌قدم</h1><p>محیط آموزشی فارسی برای دانش‌آموزان پایه اول تا نهم؛ تمرین، برنامه‌ریزی و مرور در یک‌جا.</p>
+<div class="stats"><div class="stat"><b id="statNotes">۰</b><span>یادداشت ذخیره‌شده</span></div><div class="stat"><b id="statPlans">۰</b><span>کار برنامه‌ریزی‌شده</span></div><div class="stat"><b id="statQuizzes">۰</b><span>آزمون ساخته‌شده</span></div><div class="stat"><b id="statHistory">۰</b><span>فعالیت ثبت‌شده</span></div></div></div>
+<div class="card"><h2>شروع سریع</h2><div class="cards">
+<div class="feature"><strong>💬 مشاور تحصیلی</strong><span class="small">راهنمای آفلاین و ثبت پرسش برای اتصال موتور هوشمند</span><p><button onclick="showPage('advisor')">ورود به مشاور</button></p></div>
+<div class="feature"><strong>📷 حل سؤال</strong><span class="small">ثبت متن یا تصویر تمرین برای تحلیل</span><p><button onclick="showPage('solver')">ورود به حل سؤال</button></p></div>
+<div class="feature"><strong>📝 آزمون‌ساز</strong><span class="small">آزمون تمرینی از پرسش‌های نمونه موجود</span><p><button onclick="showPage('quiz')">ساخت آزمون</button></p></div>
+<div class="feature"><strong>📅 برنامه‌ریز</strong><span class="small">تنظیم برنامه مطالعه و پیگیری انجام کارها</span><p><button onclick="showPage('planner')">تنظیم برنامه</button></p></div>
+</div></div>
+<div class="notice warning">نسخه فعلی همه ابزارهای محلی را اجرا می‌کند. پاسخ‌گویی هوشمند آزاد و تحلیل واقعی تصویر پس از اتصال API فعال می‌شود.</div>
+</section>
+
+<section id="advisor" class="page">
+<div class="card"><h2>مشاور تحصیلی</h2><p class="muted">پایه و موضوع را مشخص کن و پرسشت را بنویس. این نسخه از تصمیم‌یار آفلاین استفاده می‌کند؛ مدل زبانی آنلاین هنوز متصل نیست.</p>
+<div class="grid"><div class="field"><label>پایه تحصیلی</label><select id="advGrade"></select></div><div class="field"><label>موضوع مشاوره</label><select id="advTopic"><option>برنامه‌ریزی درسی</option><option>روش مطالعه</option><option>مرور و جمع‌بندی</option><option>آمادگی امتحان</option><option>مدیریت زمان</option><option>انگیزه و تمرکز</option></select></div></div>
+<div class="chatlog result" id="chatLog"><div class="bubble bot">سلام! من مشاور آموزشی همراه هوشمند هستم. پس از اتصال API می‌توانم به پرسش‌هایت پاسخ بدهم.</div></div>
+<label class="field"><label>پیام شما</label><textarea id="advMessage" placeholder="سؤالت را اینجا بنویس..."></textarea></label><div class="actions"><button class="primary" onclick="sendAdvisor()">ارسال پیام</button><button onclick="clearChat()">پاک‌کردن گفت‌وگو</button></div>
+<div class="notice warning">پاسخ‌های این بخش تا اتصال مدل هوش مصنوعی، راهنمایی‌های آفلاین و محدود هستند؛ پاسخ آزاد و شخصی‌سازی‌شده فعال نیست.</div></div>
+</section>
+
+<section id="solver" class="page">
+<div class="card"><h2>حل سؤال با متن و تصویر</h2><div class="grid"><div class="field"><label>پایه</label><select id="solveGrade"></select></div><div class="field"><label>درس</label><select id="solveSubject"></select></div></div>
+<div class="field"><label>متن سؤال</label><textarea id="solveText" placeholder="صورت سؤال را کامل بنویس..."></textarea></div>
+<div class="field"><label>تصویر سؤال (اختیاری)</label><input id="solveImage" type="file" accept="image/png,image/jpeg,image/webp"><div class="small">حداکثر ۵ مگابایت؛ در صورت دسترسی به اینترنت، متن انگلیسی تصویر با OCR استخراج می‌شود؛ تشخیص فارسی ممکن است نیازمند اصلاح دستی باشد.</div><img id="imagePreview" style="display:none;max-width:100%;max-height:260px;border-radius:12px;margin-top:10px"></div>
+<div class="actions"><button class="primary" onclick="submitSolve()">ارسال برای حل تشریحی</button><button onclick="resetSolve()">پاک کردن</button></div><div id="solveResult" class="result">پس از اتصال API، پاسخ مرحله‌به‌مرحله در این قسمت نمایش داده می‌شود.</div>
+</div></section>
+
+<section id="quiz" class="page">
+<div class="card"><h2>آزمون‌ساز تمرینی</h2><p class="muted">این آزمون‌ساز در حالت آفلاین از بانک محدود پرسش‌های نمونه استفاده می‌کند؛ بانک پرسش فعلی نمونه و محدود است؛ سؤال‌ها فقط از همین بانک انتخاب می‌شوند و فصل‌بندی رسمی هنوز تأیید نشده است.</p>
+<div class="grid"><div class="field"><label>پایه</label><select id="quizGrade" onchange="updateQuizSubjects()"></select></div><div class="field"><label>درس</label><select id="quizSubject" onchange="updateChapters()"></select></div>
+<div class="field"><label>محدوده آزمون</label><select id="quizScope" onchange="scopeChanged()"><option value="all">کل محدوده نمونه</option><option value="one">یک بخش از بانک نمونه</option><option value="between">از پرسش ... تا پرسش ...</option></select></div>
+<div class="field" id="chapterFromWrap"><label>شماره پرسش شروع از بانک نمونه</label><select id="chapterFrom"></select></div><div class="field" id="chapterToWrap"><label>شماره پرسش پایان از بانک نمونه</label><select id="chapterTo"></select></div>
+<div class="field"><label>تعداد سؤال</label><select id="quizCount"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>25</option></select></div>
+<div class="field"><label>سطح دشواری</label><select id="quizLevel"><option>آسان</option><option selected>متوسط</option><option>سخت</option><option>ترکیبی</option></select></div>
+<div class="field"><label>نوع سؤال</label><select id="quizType"><option value="all">ترکیبی</option><option value="mcq">چهارگزینه‌ای</option><option value="short">پاسخ کوتاه</option></select></div></div>
+<div class="grid">
+<div class="field"><label>زمان آزمون (دقیقه)</label><select id="quizMinutes"><option value="0">بدون محدودیت</option><option>15</option><option>20</option><option>30</option><option>45</option><option>60</option><option>90</option></select></div>
+<div class="field"><label>شیوه اجرا</label><select id="quizMode"><option value="practice">تمرینی با نمایش پاسخ</option><option value="exam">آزمون شبیه‌سازی‌شده</option></select></div>
+</div>
+<div class="actions"><button class="primary" onclick="generateQuiz()">ساخت آزمون</button><button onclick="printQuiz()">چاپ آزمون</button><button onclick="showPage('reports')">مشاهده کارنامه</button></div>
+<div id="quizTimer" class="notice" style="display:none"></div>
+<div id="quizOutput" class="result">تنظیمات را انتخاب کن و آزمون بساز.</div></div>
+</section>
+
+
+<section id="reports" class="page">
+<div class="card"><h2>کارنامه و تحلیل پیشرفت</h2>
+<p class="muted">نتایج آزمون‌هایی که در همین مرورگر تصحیح می‌کنی، اینجا ذخیره و تحلیل می‌شوند.</p>
+<div class="stats" id="reportStats">
+<div class="stat"><b id="repCount">۰</b><span>آزمون تصحیح‌شده</span></div>
+<div class="stat"><b id="repAverage">۰٪</b><span>میانگین درصد</span></div>
+<div class="stat"><b id="repBest">۰٪</b><span>بهترین نتیجه</span></div>
+<div class="stat"><b id="repLast">—</b><span>آخرین درصد</span></div>
+</div>
+<div class="actions"><button onclick="exportReport()">دریافت کارنامه CSV</button><button class="danger" onclick="clearReports()">پاک‌کردن کارنامه</button></div>
+</div>
+<div class="card"><h2>نتایج آزمون‌ها</h2><div id="reportList"></div></div>
+<div class="card"><h2>تحلیل درس‌ها</h2><div id="subjectAnalysis"></div></div>
+</section>
+
+<section id="planner" class="page">
+<div class="card"><h2>🧭 برنامه‌ریز هوشمند هفتگی</h2><p class="muted">با پاسخ به پرسش‌ها، برنامه پیشنهادی متناسب با زمان آزاد، هدف و درس‌های نیازمند تقویت ساخته می‌شود. این نسخه از الگوریتم محلی استفاده می‌کند و ادعای هوش مصنوعی آنلاین ندارد.</p>
+<div class="grid">
+<div class="field"><label>پایه تحصیلی</label><select id="smartGrade"></select></div>
+<div class="field"><label>هدف اصلی</label><select id="smartGoal"><option value="exam">آمادگی برای امتحان</option><option value="improve">تقویت درس‌های ضعیف</option><option value="steady">یادگیری منظم همه درس‌ها</option><option value="homework">مدیریت تکالیف</option></select></div>
+<div class="field"><label>روزانه چند دقیقه وقت مطالعه داری؟</label><select id="smartMinutes"><option value="60">۶۰ دقیقه</option><option value="90" selected>۹۰ دقیقه</option><option value="120">۱۲۰ دقیقه</option><option value="150">۱۵۰ دقیقه</option><option value="180">۱۸۰ دقیقه</option></select></div>
+<div class="field"><label>زمان مناسب شروع</label><input id="smartStart" type="time" value="17:00"></div>
+<div class="field"><label>تاریخ امتحان یا پایان هدف (اختیاری)</label><input id="smartDeadline" type="date"></div><div class="field"><label>درس امتحان نزدیک (اختیاری)</label><select id="smartExamSubject"></select></div>
+<div class="field"><label>روش یادگیری مورد علاقه</label><select id="smartStyle"><option>توضیح ساده و مثال</option><option>تمرین و حل مسئله</option><option>تصویرسازی و نمودار</option><option>پرسش و پاسخ و آزمون</option><option>ترکیبی از همه روش‌ها</option></select></div>
+</div>
+<div class="field"><label>درس‌هایی که در آن‌ها مشکل داری (چند مورد را با نگه‌داشتن انتخاب انتخاب کن)</label><select id="smartWeak" multiple size="5"></select><p class="small">در گوشی برای انتخاب چند درس، روی گزینه‌ها جداگانه بزن؛ در صورت دشواری، یک درس را انتخاب کن.</p></div>
+<div class="field"><label>درس‌هایی که در آن‌ها قوی هستی (اختیاری)</label><select id="smartStrong" multiple size="4"></select></div>
+<div class="card" style="background:var(--surface2);margin-top:12px"><h3>اطلاعات دقیق‌تر برای برنامه واقع‌بینانه</h3><div class="grid">
+<div class="field"><label>روزهای قابل مطالعه</label><div class="small">روزهای استراحت را انتخاب نکن.</div><div id="availableDays" class="cards"><label><input type="checkbox" value="0" checked style="width:auto"> شنبه</label><label><input type="checkbox" value="1" checked style="width:auto"> یکشنبه</label><label><input type="checkbox" value="2" checked style="width:auto"> دوشنبه</label><label><input type="checkbox" value="3" checked style="width:auto"> سه‌شنبه</label><label><input type="checkbox" value="4" checked style="width:auto"> چهارشنبه</label><label><input type="checkbox" value="5" checked style="width:auto"> پنجشنبه</label><label><input type="checkbox" value="6" style="width:auto"> جمعه</label></div></div>
+<div class="field"><label>زمان مدرسه / کلاس و کارهای ثابت</label><input id="smartBusy" placeholder="مثلاً شنبه تا چهارشنبه تا ساعت ۱۵ مدرسه‌ام"></div>
+<div class="field"><label>مدت هر نوبت مطالعه</label><select id="smartBlock"><option value="20">۲۰ دقیقه</option><option value="25" selected>۲۵ دقیقه</option><option value="35">۳۵ دقیقه</option><option value="45">۴۵ دقیقه</option></select></div>
+<div class="field"><label>زمان استراحت بین نوبت‌ها</label><select id="smartBreak"><option value="5" selected>۵ دقیقه</option><option value="10">۱۰ دقیقه</option><option value="15">۱۵ دقیقه</option></select></div>
+<div class="field"><label>تکالیف روزانه چقدر زمان می‌برند؟</label><select id="smartHomework"><option value="0">از قبل در زمان مطالعه حساب شده</option><option value="20">حدود ۲۰ دقیقه</option><option value="40" selected>حدود ۴۰ دقیقه</option><option value="60">حدود یک ساعت</option><option value="90">حدود یک ساعت و نیم</option></select></div>
+<div class="field"><label>اولویت برنامه</label><select id="smartIntensity"><option value="balanced">متعادل؛ یادگیری و استراحت</option><option value="exam">امتحان نزدیک؛ مرور هدفمند</option><option value="foundation">تقویت پایه و پیش‌نیازها</option></select></div>
+</div><div class="field"><label>توضیحات مهم: چه چیزی را متوجه نمی‌شوی یا چه محدودیتی داری؟</label><textarea id="smartContext" placeholder="مثلاً در کسرها مشکل دارم، حفظ لغت انگلیسی برایم سخت است، سه‌شنبه کلاس دارم..."></textarea></div></div>
+<div class="actions"><button class="primary" onclick="generateSmartWeek()">ساخت برنامه هفتگی من</button><button onclick="clearSmartWeek()">پاک‌کردن برنامه پیشنهادی</button></div><div id="smartResult" class="result">پاسخ‌ها را وارد کن تا برنامه پیشنهادی ساخته شود.</div></div>
+<div class="card"><h2>برنامه‌ریز دستی</h2><div class="grid"><div class="field"><label>تاریخ</label><input id="planDate" type="date"></div><div class="field"><label>درس / فعالیت</label><input id="planTitle" placeholder="مثلاً مرور فصل اول علوم"></div><div class="field"><label>زمان شروع</label><input id="planTime" type="time" value="17:00"></div><div class="field"><label>مدت (دقیقه)</label><input id="planDuration" type="number" min="5" max="240" value="30"></div></div><div class="field"><label>توضیح (اختیاری)</label><input id="planDesc" placeholder="مثلاً حل تمرین‌های صفحه ..."></div><div class="actions"><button class="primary" onclick="addPlan()">افزودن به برنامه</button><button onclick="setToday()">امروز</button></div></div>
+<div class="card"><h2>خلاصه و پیگیری برنامه</h2><div id="planSummary" class="notice">آمار برنامه پس از ثبت فعالیت نمایش داده می‌شود.</div><div id="planFollowup" class="result">پس از ثبت نتیجه هر جلسه، پیگیری و پیشنهاد بعدی اینجا نمایش داده می‌شود.</div></div><div class="card"><h2>کارهای برنامه‌ریزی‌شده</h2><div class="grid"><div class="field"><label>نمایش</label><select id="planFilter" onchange="renderPlans()"><option value="all">همه کارها</option><option value="open">باز و در انتظار</option><option value="today">امروز</option><option value="overdue">عقب‌افتاده</option><option value="done">انجام‌شده</option></select></div><div class="field"><label>جست‌وجو در عنوان و درس</label><input id="planSearch" oninput="renderPlans()" placeholder="نام درس یا فعالیت"></div></div><div id="planList"></div></div></section>
+
+<section id="focus" class="page"><div class="card"><h2>⏱ تمرکز و ثبت مطالعه</h2><p class="muted">جلسه مطالعه را شروع کن؛ پس از پایان، مدت واقعی مطالعه در گزارش ثبت می‌شود.</p><div class="grid"><div class="field"><label>درس</label><select id="focusSubject"></select></div><div class="field"><label>مدت جلسه (دقیقه)</label><select id="focusMinutes"><option>15</option><option selected>25</option><option>30</option><option>45</option><option>50</option><option>60</option></select></div></div><div id="focusClock" class="hero" style="text-align:center"><h1 id="focusDisplay">۲۵:۰۰</h1><p id="focusState">آماده شروع</p></div><div class="actions"><button class="primary" id="focusStart" onclick="startFocus()">شروع تمرکز</button><button onclick="pauseFocus()">توقف موقت</button><button class="danger" onclick="finishFocus()">پایان جلسه</button></div></div><div class="card"><h2>گزارش مطالعه</h2><div id="focusSummary" class="result"></div><div id="focusLog"></div></div></section>
+<section id="goals" class="page"><div class="card"><h2>🎯 هدف‌گذاری آموزشی</h2><div class="grid"><div class="field"><label>عنوان هدف</label><input id="goalTitle" placeholder="مثلاً تسلط بر فصل دوم ریاضی"></div><div class="field"><label>درس</label><select id="goalSubject"></select></div><div class="field"><label>مهلت</label><input id="goalDue" type="date"></div><div class="field"><label>تعداد گام‌ها</label><input id="goalSteps" type="number" min="1" max="100" value="5"></div></div><div class="actions"><button class="primary" onclick="addGoal()">ثبت هدف</button></div></div><div class="card"><h2>هدف‌های من</h2><div id="goalList"></div></div></section>
+<section id="flashcards" class="page"><div class="card"><h2>🧠 فلش‌کارت و مرور فعال</h2><p class="muted">کارت بساز، پاسخ را به یاد بیاور و سپس میزان تسلطت را مشخص کن تا زمان مرور بعدی تنظیم شود.</p><div class="grid"><div class="field"><label>درس</label><select id="flashSubject"></select></div><div class="field"><label>پایه</label><select id="flashGrade"></select></div></div><div class="field"><label>روی کارت (پرسش)</label><textarea id="flashFront" placeholder="مثلاً حاصل ۷×۸ چیست؟"></textarea></div><div class="field"><label>پشت کارت (پاسخ/توضیح)</label><textarea id="flashBack" placeholder="پاسخ و توضیح کوتاه"></textarea></div><div class="actions"><button class="primary" onclick="addFlashcard()">ذخیره کارت</button><button onclick="startFlashReview()">شروع مرور کارت‌ها</button></div></div><div class="card" id="flashReview" style="display:none"><span class="tag" id="flashMeta"></span><h2 id="flashQuestion"></h2><div class="actions"><button onclick="revealFlash()">نمایش پاسخ</button></div><div id="flashAnswer" class="result" style="display:none"></div><div class="actions" id="flashRating" style="display:none"><button onclick="rateFlash(0)">نیاز به تمرین</button><button onclick="rateFlash(1)">سخت بود</button><button class="primary" onclick="rateFlash(2)">بلدم</button></div></div><div class="card"><h2>مجموعه کارت‌ها</h2><div id="flashList"></div></div></section>
+<section id="notes" class="page">
+<div class="card"><h2>🎓 معلم خصوصی؛ یادگیری از پایه</h2><p class="muted">موضوعی را که برایت سخت است بنویس. راهنمای آموزشی مرحله‌ای شامل پیش‌نیاز، توضیح ساده، مثال، تمرین و روش بررسی یادگیری ساخته می‌شود. این راهنما آفلاین و الگومحور است، نه معلم هوش مصنوعی متصل.</p>
+<div class="grid"><div class="field"><label>پایه</label><select id="coachGrade"></select></div><div class="field"><label>درس</label><select id="coachSubject"></select></div><div class="field"><label>موضوع یا مبحث</label><input id="coachTopic" placeholder="مثلاً کسرها، زمان گذشته انگلیسی، نیرو"></div><div class="field"><label>سطح فعلی</label><select id="coachLevel"><option>از صفر؛ تقریباً هیچ نمی‌دانم</option><option>کمی بلدم ولی گیج می‌شوم</option><option>مفهوم را می‌فهمم اما در تمرین اشتباه می‌کنم</option><option>برای امتحان نیاز به تسلط دارم</option></select></div></div>
+<div class="field"><label>اشتباه یا بخش دشوار دقیقاً چیست؟</label><textarea id="coachProblem" placeholder="مثلاً نمی‌دانم چه زمانی باید مخرج کسرها را یکسان کنم..."></textarea></div>
+<div class="actions"><button class="primary" onclick="teachFromZero()">آموزش مرحله‌به‌مرحله</button></div><div id="coachResult" class="result">موضوع را وارد کن تا مسیر یادگیری ساخته شود.</div></div>
+<div class="card"><h2>دفتر یادداشت</h2><div class="grid"><div class="field"><label>عنوان</label><input id="noteTitle" placeholder="عنوان یادداشت"></div><div class="field"><label>دسته‌بندی</label><select id="noteCategory"><option>ریاضی</option><option>علوم</option><option>فارسی</option><option>مطالعات اجتماعی</option><option>علوم تجربی</option><option>قرآن</option><option>پیام‌های آسمان</option><option>عربی</option><option>زبان انگلیسی</option><option>کار و فناوری</option><option>تفکر و سبک زندگی</option><option>آموزش قرآن و هدیه‌ها</option><option>عمومی</option></select></div></div><div class="field"><label>متن یادداشت</label><textarea id="noteBody" placeholder="نکته‌ها، خلاصه درس یا سؤال خود را بنویس..."></textarea></div><div class="actions"><button class="primary" onclick="saveNote()">ذخیره یادداشت</button><button onclick="clearNoteForm()">پاک کردن فرم</button></div></div><div class="card"><h2>🧩 دفتر تحلیل اشتباه‌ها</h2><p class="muted">هر اشتباه را ثبت کن تا دلیل آن و راه اصلاحش مشخص شود. این بخش در اولویت برنامه‌ریزی درس‌های نیازمند تمرین اثر می‌گذارد.</p><div class="grid"><div class="field"><label>درس</label><select id="mistakeSubject"></select></div><div class="field"><label>مبحث</label><input id="mistakeTopic" placeholder="مثلاً تقسیم کسرها یا زمان گذشته"></div></div><div class="field"><label>سؤال یا کاری که اشتباه شد</label><textarea id="mistakeQuestion" placeholder="صورت سؤال یا شرح اشتباه..."></textarea></div><div class="grid"><div class="field"><label>دلیل احتمالی اشتباه</label><select id="mistakeReason"><option>مفهوم را درست نفهمیده بودم</option><option>فرمول یا قاعده را فراموش کردم</option><option>بی‌دقتی در خواندن سؤال</option><option>مراحل حل را بلد نبودم</option><option>کمبود واژگان یا درک متن</option><option>مدیریت زمان</option><option>دلیل را نمی‌دانم</option></select></div><div class="field"><label>راه اصلاح / نکته درست</label><input id="mistakeFix" placeholder="دفعه بعد چه چیزی را بررسی کنم؟"></div></div><div class="actions"><button class="primary" onclick="addMistake()">ثبت اشتباه و راه اصلاح</button></div><div id="mistakeList"></div></div>
+<div class="card"><h2>یادداشت‌های ذخیره‌شده</h2><input id="noteSearch" placeholder="جست‌وجو در یادداشت‌ها..." oninput="renderNotes()"><div id="noteList"></div></div></section>
+
+
+<section id="language" class="page">
+<div class="hero"><h1>🌍 آزمایشگاه یادگیری زبان انگلیسی</h1><p>واژه را در جمله یاد بگیر، دستور زبان را با مثال مقایسه کن، بعد خودت جمله بساز و دانش را بازیابی کن.</p></div>
+<div class="card"><h2>واژه‌آموزی با جمله و مرور</h2><div class="grid"><div class="field"><label>سطح تمرین</label><select id="langLevel"><option value="basic">مقدماتی</option><option value="middle">متوسط</option><option value="advanced">پیشرفته</option></select></div><div class="field"><label>موضوع واژه‌ها</label><select id="langTheme"><option value="daily">زندگی روزمره</option><option value="school">مدرسه</option><option value="feelings">احساسات و توصیف</option></select></div></div><div id="langWords" class="cards"></div><div class="actions"><button class="primary" onclick="saveLanguageWords()">افزودن واژه‌های این بخش به فلش‌کارت</button></div></div>
+<div class="card"><h2>تمرین دستور زبان</h2><div class="field"><label>مبحث</label><select id="langGrammar"><option value="present">حال ساده (Present Simple)</option><option value="continuous">حال استمراری (Present Continuous)</option><option value="past">گذشته ساده (Past Simple)</option><option value="future">آینده با will</option><option value="articles">حروف تعریف a / an / the</option><option value="prepositions">حروف اضافه زمان و مکان</option></select></div><button class="primary" onclick="makeGrammarPractice()">ساخت تمرین</button><div id="langGrammarBox" class="result">یک مبحث انتخاب کن و تمرین را بساز.</div></div>
+<div class="card"><h2>جمله‌سازی هدایت‌شده</h2><p class="muted">با الگوی زیر یک جمله بساز؛ برنامه ساختار ساده را بررسی می‌کند و نکته آموزشی نشان می‌دهد.</p><div class="grid"><div class="field"><label>فاعل</label><select id="langSubject"><option>I</option><option>You</option><option>He</option><option>She</option><option>We</option><option>They</option></select></div><div class="field"><label>فعل</label><select id="langVerb"><option value="study">study</option><option value="play">play</option><option value="read">read</option><option value="watch">watch</option><option value="go">go</option><option value="like">like</option></select></div><div class="field"><label>مفعول یا ادامه جمله</label><input id="langObject" value="English every day"></div><div class="field"><label>زمان</label><select id="langTense"><option value="present">حال ساده</option><option value="past">گذشته ساده</option><option value="future">آینده</option></select></div></div><button class="primary" onclick="buildEnglishSentence()">ساخت جمله و توضیح</button><div id="langSentenceResult" class="result"></div></div>
+<div class="card"><h2>درک مطلب کوتاه</h2><div class="result"><b>My School Day</b><br>Every morning, Sara walks to school with her brother. Her first class starts at eight o'clock. She enjoys science because she likes asking questions. After school, she does her homework and reads a story.</div><p>۱) Who walks to school with Sara?</p><div class="actions"><button onclick="checkReading(0)">Her sister</button><button onclick="checkReading(1)">Her brother</button><button onclick="checkReading(2)">Her teacher</button></div><div id="langReadingResult" class="result">پاسخ را انتخاب کن.</div></div>
+<div class="notice warning">این آزمایشگاه تمرین‌های پایه و نمونه دارد؛ جایگزین کتاب درسی یا آموزش شخصی‌سازی‌شده توسط مدل هوش مصنوعی نیست.</div>
+</section>
+
+<section id="history" class="page"><div class="card"><h2>تاریخچه فعالیت‌ها</h2><div class="actions"><button onclick="exportData()">خروجی پشتیبان اطلاعات</button><button class="danger" onclick="clearHistory()">پاک‌کردن تاریخچه</button></div><div id="historyList"></div></div></section>
+
+<section id="settings" class="page"><div class="card"><h2>تنظیمات برنامه</h2><div class="notice">اطلاعات یادداشت‌ها، برنامه و تاریخچه روی همین مرورگر ذخیره می‌شوند.</div>
+<div class="field"><label>نام نمایشی دانش‌آموز (اختیاری)</label><input id="studentName" placeholder="نام دلخواه"></div>
+<div class="grid">
+<div class="field"><label>پایه پیش‌فرض</label><select id="defaultGrade"></select></div>
+<div class="field"><label>حالت نمایش</label><select id="themeMode"><option value="dark">تیره</option><option value="light">روشن</option><option value="system">مطابق دستگاه</option></select></div>
+<div class="field"><label>اندازه نوشته</label><select id="fontScale"><option value="14">کوچک</option><option value="16">معمولی</option><option value="18">درشت</option><option value="20">خیلی درشت</option></select></div>
+<div class="field"><label>رنگ اصلی برنامه</label><select id="accentChoice"><option value="mint">سبز فیروزه‌ای</option><option value="blue">آبی</option><option value="purple">بنفش</option><option value="orange">نارنجی</option></select></div>
+<div class="field"><label>مدت پیش‌فرض آزمون (دقیقه)</label><select id="defaultExamMinutes"><option>15</option><option>20</option><option>30</option><option>45</option><option>60</option><option>90</option></select></div>
+<div class="field"><label>حدنصاب قبولی</label><select id="passMark"><option>50</option><option>60</option><option selected>70</option><option>75</option><option>80</option><option>90</option></select></div>
+</div>
+<div class="grid">
+<div class="field"><label><input id="settingShuffle" type="checkbox" style="width:auto"> جابه‌جایی تصادفی سؤال‌ها</label></div>
+<div class="field"><label><input id="settingExplain" type="checkbox" style="width:auto"> نمایش پاسخ تشریحی پس از تصحیح</label></div>
+<div class="field"><label><input id="settingSound" type="checkbox" style="width:auto"> صدای بازخورد (در صورت پشتیبانی دستگاه)</label></div>
+<div class="field"><label><input id="settingConfirm" type="checkbox" style="width:auto"> تأیید قبل از حذف اطلاعات</label></div>
+</div>
+<div class="actions"><button onclick="enablePlanNotifications()">فعال‌کردن یادآوری برنامه</button><button class="primary" onclick="saveSettings()">ذخیره تنظیمات</button><button onclick="importData()">بازیابی پشتیبان</button><button class="danger" onclick="resetAll()">بازنشانی کامل برنامه</button></div><input type="file" id="importFile" accept="application/json" hidden>
+<h3>وضعیت تکمیل پروژه</h3><table class="table"><tr><td>رابط کاربری و صفحات</td><td><span class="tag">آماده</span></td></tr><tr><td>ذخیره‌سازی محلی</td><td><span class="tag">آماده</span></td></tr><tr><td>برنامه‌ریز هفتگی با روزهای در دسترس، تکالیف، اولویت درس ضعیف و اشتباه‌های ثبت‌شده</td><td><span class="tag">الگوریتم محلی فعال</span></td></tr><tr><td>دفتر تحلیل اشتباه‌ها و پیوند با برنامه‌ریزی</td><td><span class="tag">فعال</span></td></tr><tr><td>آزمایشگاه زبان: واژه، دستور، جمله‌سازی و درک مطلب نمونه</td><td><span class="tag">تمرین‌های پایه فعال</span></td></tr><tr><td>یادداشت‌ها، هدف‌گذاری و ثبت زمان مطالعه</td><td><span class="tag">فعال</span></td></tr><tr><td>فلش‌کارت و مرور فاصله‌دار</td><td><span class="tag">فعال؛ کارت‌ها را دانش‌آموز می‌سازد</span></td></tr><tr><td>ساخت آزمون و تصحیح خودکار نمونه</td><td><span class="tag">آماده در محدوده بانک فعلی</span></td></tr><tr><td>کارنامه، میانگین، بهترین نتیجه و تحلیل درس‌ها</td><td><span class="tag">آماده</span></td></tr><tr><td>تنظیمات ظاهر و شیوه آزمون</td><td><span class="tag">آماده</span></td></tr><tr><td>مشاور و راهنمای حل آفلاین</td><td><span class="tag">راهنمای محدود فعال</span></td></tr><tr><td>هوش مصنوعی آنلاین و تحلیل تصویر</td><td><span class="tag">نیازمند API و سرور امن</span></td></tr><tr><td>بانک جامع و فصل‌بندی‌شده مطابق کتاب‌های رسمی</td><td><span class="tag">هنوز تکمیل نشده</span></td></tr></table>
+</div></section>
+<section id="academy" class="page">
+<div class="hero"><h1>🎓 آکادمی یادگیری همه درس‌ها</h1><p>مدیریت درس‌به‌درس، جلسه آموزشی ۶۰ دقیقه‌ای، بانک سؤال شخصی، آزمون ترکیبی و تشخیص ضعف. اطلاعات روی همین دستگاه ذخیره می‌شود.</p><div class="stats"><div class="stat"><b id="acLessonCount">۰</b><span>مبحث ثبت‌شده</span></div><div class="stat"><b id="acQuestionCount">۰</b><span>سؤال بانک شخصی</span></div><div class="stat"><b id="acAttemptCount">۰</b><span>آزمون آکادمی</span></div><div class="stat"><b id="acWeakCount">۰</b><span>مبحث نیازمند مرور</span></div></div></div>
+<div class="card"><h2>۱) انتخاب دقیق درس و مبحث</h2><div class="grid"><div class="field"><label>پایه</label><select id="acGrade"></select></div><div class="field"><label>درس</label><select id="acSubject"></select></div><div class="field"><label>نام فصل / درس / مبحث (طبق کتاب خودت)</label><input id="acTopic" placeholder="مثلاً فصل دوم ـ اندازه‌گیری"></div><div class="field"><label>وضعیت یادگیری</label><select id="acStatus"><option value="new">هنوز شروع نکرده‌ام</option><option value="learning">در حال یادگیری</option><option value="review">نیازمند مرور</option><option value="mastered">مسلط شده‌ام</option></select></div></div><div class="actions"><button class="primary" onclick="acAddLesson()">ثبت مبحث در مسیر یادگیری</button><button onclick="acShowLessons()">نمایش مباحث من</button></div><div id="acLessons" class="result">هنوز مبحثی ثبت نشده است.</div></div>
+<div class="card"><h2>۲) جلسه یادگیری ۶۰ دقیقه‌ای</h2><p class="muted">این قالب برای هر درس قابل استفاده است؛ متن دقیق آموزش باید از کتاب رسمی یا محتوای تأییدشده وارد شود. برنامه، مراحل و زمان هر بخش را مدیریت می‌کند.</p><div class="grid"><div class="field"><label>درس جلسه</label><select id="acSessionSubject"></select></div><div class="field"><label>مبحث جلسه</label><input id="acSessionTopic" placeholder="عنوان مبحث"></div></div><div class="timer-big" id="acTimer">۶۰:۰۰</div><div class="progress"><span id="acTimerBar" style="width:0%"></span></div><div class="actions"><button class="primary" onclick="acStartLesson()">شروع جلسه ۶۰ دقیقه‌ای</button><button onclick="acPauseLesson()">مکث</button><button class="danger" onclick="acFinishLesson()">پایان و ثبت</button></div><div id="acSessionSteps"><div class="lesson-step"><b>۰ تا ۱۰ دقیقه ـ بازیابی پیش‌نیاز</b><br>بدون نگاه به کتاب، هرچه از مبحث قبلی می‌دانی بنویس.</div><div class="lesson-step"><b>۱۰ تا ۲۵ دقیقه ـ یادگیری مفهوم</b><br>متن کتاب را بخوان، واژه‌ها و تعریف‌های ناآشنا را مشخص کن.</div><div class="lesson-step"><b>۲۵ تا ۴۰ دقیقه ـ مثال حل‌شده</b><br>یک مثال را مرحله‌به‌مرحله بازسازی کن و دلیل هر مرحله را توضیح بده.</div><div class="lesson-step"><b>۴۰ تا ۵۲ دقیقه ـ تمرین مستقل</b><br>چند سؤال تازه حل کن؛ پاسخ را قبل از دیدن راه‌حل بنویس.</div><div class="lesson-step"><b>۵۲ تا ۶۰ دقیقه ـ یادآوری و سنجش</b><br>مبحث را با زبان خودت خلاصه کن و سه پرسش برای مرور بعدی بساز.</div></div><div class="field"><label>یادداشت پایان جلسه</label><textarea id="acSessionNote" placeholder="چه چیزی یاد گرفتم؟ کدام قسمت هنوز مبهم است؟"></textarea></div></div>
+<div class="card"><h2>۳) بانک سؤال شخصی و آزمون چندنوعی</h2><p class="muted">سؤال‌های تألیفی خودت یا سؤال‌های مجازِ منبع درسی را اضافه کن. این بانک از بانک نمونه محدود برنامه جداست.</p><div class="grid"><div class="field"><label>مبحث دقیق سؤال</label><input id="acQTopic" placeholder="نام فصل و ریزمبحث"></div><div class="field"><label>نوع سؤال</label><select id="acQType"><option value="mcq">چهارگزینه‌ای</option><option value="short">پاسخ کوتاه</option><option value="truefalse">درست / نادرست</option><option value="essay">تشریحی</option></select></div><div class="field"><label>درجه دشواری</label><select id="acQLevel"><option>آسان</option><option>متوسط</option><option>دشوار</option></select></div></div><div class="field"><label>صورت سؤال</label><textarea id="acQText" placeholder="صورت کامل سؤال"></textarea></div><div class="field" id="acOptionsWrap"><label>گزینه‌ها (هر گزینه در یک خط)</label><textarea id="acOptions" placeholder="گزینه الف
+گزینه ب
+گزینه ج
+گزینه د"></textarea></div><div class="grid"><div class="field"><label>پاسخ صحیح / کلید تصحیح</label><input id="acAnswer" placeholder="چهارگزینه‌ای: شماره ۱ تا ۴؛ درست/نادرست: خود واژه"></div><div class="field"><label>بارم سؤال</label><input id="acPoints" type="number" min="0.25" max="100" step="0.25" value="1"></div><div class="field"><label>توضیح پاسخ / معیار تصحیح</label><input id="acExplanation" placeholder="مراحل پاسخ یا معیارهای نمره‌دهی"></div></div><div class="grid"><div class="field"><label>تعداد سؤال آزمون</label><select id="acTestCount"><option>5</option><option selected>10</option><option>15</option><option>20</option><option value="0">همه سؤال‌ها</option></select></div><div class="field"><label>زمان آزمون (دقیقه)</label><select id="acTestMinutes"><option value="0">بدون محدودیت</option><option>15</option><option>30</option><option>45</option><option>60</option><option>90</option></select></div></div><div class="actions"><button class="primary" onclick="acAddQuestion()">افزودن سؤال به بانک</button><button onclick="acStartTest()">آزمون از بانک شخصی</button><button onclick="acExportBank()">خروجی بانک سؤال</button><button onclick="document.getElementById('acImportFile').click()">ورود بانک سؤال</button><input id="acImportFile" type="file" accept="application/json,.json" style="display:none" onchange="acImportBank(event)"></div><div id="acQuestionList" class="result">بانک شخصی هنوز خالی است.</div><div id="acTest" class="result" style="display:none"></div></div>
+<div class="card"><h2>۴) تشخیص ضعف دقیق و برنامه جبرانی</h2><p class="muted">بعد از آزمون یا تمرین، هر خطا را با پایه، درس، مبحث و شماره سؤال ثبت کن تا گزارش ضعف و اقدام بعدی ساخته شود.</p><div class="grid"><div class="field"><label>پایه</label><select id="acMistGrade"></select></div><div class="field"><label>درس</label><select id="acMistSubject"></select></div><div class="field"><label>فصل / مبحث</label><input id="acMistTopic" placeholder="مثلاً کسرها"></div><div class="field"><label>شماره سؤال</label><input id="acMistNo" placeholder="مثلاً ۷" inputmode="numeric"></div><div class="field"><label>نوع اشکال</label><select id="acMistReason"><option>مفهوم را یاد نگرفته‌ام</option><option>پیش‌نیاز را بلد نیستم</option><option>اشتباه محاسباتی</option><option>صورت سؤال را بد فهمیدم</option><option>حافظه / فراموشی</option><option>کمبود زمان</option><option>بی‌دقتی</option></select></div><div class="field"><label>نتیجه اطمینان</label><select id="acMistConfidence"><option value="1">حدس زدم</option><option value="2">مطمئن نبودم</option><option value="3">مطمئن بودم</option></select></div></div><div class="field"><label>شرح اشتباه و پاسخ درست</label><textarea id="acMistDetail" placeholder="چه نوشتم؟ پاسخ درست چیست؟ چرا اشتباه شد؟"></textarea></div><div class="actions"><button class="primary" onclick="acAddMistake()">ثبت و تحلیل ضعف</button><button onclick="acRenderAnalysis()">تحلیل همه درس‌ها</button></div><div id="acAnalysis" class="result">هنوز داده‌ای برای تحلیل ثبت نشده است.</div></div>
+<div class="card"><h2>۵) خروجی مسیر یادگیری</h2><div id="acOverview" class="result">پس از ثبت مباحث و اشتباه‌ها، گزارش اینجا نمایش داده می‌شود.</div><div class="actions"><button onclick="acExportCsv()">خروجی گزارش CSV</button><button onclick="acMakeRevisionPlan()">ساخت برنامه مرور از ضعف‌ها</button></div></div>
+</section>
+</main></div><footer>همراه هوشمند · نسخه ۱.۴.۰ پیگیری‌محور آفلاین · داده‌ها روی همین دستگاه ذخیره می‌شوند؛ برای همگام‌سازی و هوش مصنوعی آنلاین به سرور امن نیاز است.</footer>
+
+<script>
+const $=id=>document.getElementById(id), fa=n=>Number(n).toLocaleString('fa-IR');
+const DBKEY='hamrah_houshmand_v3';
+const defaultData={notes:[],plans:[],history:[],quizzes:[],reports:[],goals:[],flashcards:[],focusSessions:[],mistakes:[],academy:{lessons:[],questions:[],attempts:[],mastery:[]},learnerProfile:{},settings:{name:'',grade:'7',theme:'dark',fontScale:'16',accent:'mint',examMinutes:'30',passMark:'70',shuffle:true,explain:true,sound:false,confirm:true}};
+let data=loadData(), currentQuiz=null;
+function loadData(){
+ try{
+  const x=JSON.parse(localStorage.getItem(DBKEY)||'{}');if(!x||typeof x!=='object'||Array.isArray(x))return structuredClone(defaultData);
+  const clean={...structuredClone(defaultData)};
+  for(const k of ['notes','plans','history','quizzes','reports','goals','flashcards','focusSessions','mistakes'])clean[k]=Array.isArray(x[k])?x[k]:[];
+  clean.academy=x.academy&&typeof x.academy==='object'&&!Array.isArray(x.academy)?{lessons:Array.isArray(x.academy.lessons)?x.academy.lessons:[],questions:Array.isArray(x.academy.questions)?x.academy.questions:[],attempts:Array.isArray(x.academy.attempts)?x.academy.attempts:[],mastery:Array.isArray(x.academy.mastery)?x.academy.mastery:[]}:structuredClone(defaultData.academy);
+  clean.learnerProfile=x.learnerProfile&&typeof x.learnerProfile==='object'&&!Array.isArray(x.learnerProfile)?x.learnerProfile:{};
+  clean.settings={...defaultData.settings,...(x.settings&&typeof x.settings==='object'&&!Array.isArray(x.settings)?x.settings:{})};
+  return clean;
+ }catch{return structuredClone(defaultData)}
+}
+function saveData(){try{localStorage.setItem(DBKEY,JSON.stringify(data));refreshStats()}catch(e){alert('فضای ذخیره‌سازی مرورگر کافی نیست؛ از بخش تاریخچه خروجی پشتیبان بگیر.');console.error(e)}}
+function log(type,detail){data.history.unshift({type,detail,date:new Date().toLocaleString('fa-IR')});data.history=data.history.slice(0,150);saveData();renderHistory()}
+function showPage(id){if(!document.getElementById(id))return;document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='notes'){renderNotes();renderMistakes();}if(id==='language')renderLanguageWords();if(id==='planner'){renderPlans();restorePlannerProfile();}if(id==='history')renderHistory();if(id==='reports')renderReports();if(id==='goals')renderGoals();if(id==='flashcards')renderFlashcards();if(id==='focus')renderFocus();window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function fillGrades(id){$(id).innerHTML=Array.from({length:9},(_,i)=>`<option value="${i+1}">پایه ${fa(i+1)}</option>`).join('')}
+['advGrade','solveGrade','quizGrade','defaultGrade','flashGrade','smartGrade','coachGrade'].forEach(fillGrades);
+const subjectsByGrade={
+1:['فارسی','نگارش','ریاضی','علوم تجربی','قرآن','آموزش قرآن و هدیه‌ها'],
+2:['فارسی','نگارش','ریاضی','علوم تجربی','قرآن','هدیه‌های آسمان'],
+3:['فارسی','نگارش','ریاضی','علوم تجربی','مطالعات اجتماعی','قرآن','هدیه‌های آسمان'],
+4:['فارسی','نگارش','ریاضی','علوم تجربی','مطالعات اجتماعی','قرآن','هدیه‌های آسمان'],
+5:['فارسی','نگارش','ریاضی','علوم تجربی','مطالعات اجتماعی','قرآن','هدیه‌های آسمان'],
+6:['فارسی','نگارش','ریاضی','علوم تجربی','مطالعات اجتماعی','قرآن','هدیه‌های آسمان'],
+7:['فارسی','نگارش','ریاضی','علوم تجربی','مطالعات اجتماعی','قرآن','پیام‌های آسمان','عربی','زبان انگلیسی','کار و فناوری','تفکر و سبک زندگی'],
+8:['فارسی','نگارش','ریاضی','علوم تجربی','مطالعات اجتماعی','قرآن','پیام‌های آسمان','عربی','زبان انگلیسی','کار و فناوری','تفکر و سبک زندگی'],
+9:['فارسی','نگارش','ریاضی','علوم تجربی','مطالعات اجتماعی','قرآن','پیام‌های آسمان','عربی','زبان انگلیسی','آمادگی دفاعی','کار و فناوری']
+};
+const chapterCounts={ریاضی:8,'علوم تجربی':15,فارسی:17,نگارش:8,'مطالعات اجتماعی':12,قرآن:12,'پیام‌های آسمان':12,عربی:8,'زبان انگلیسی':6,'کار و فناوری':6,'تفکر و سبک زندگی':8,'هدیه‌های آسمان':12,'آموزش قرآن و هدیه‌ها':10};
+function subjectsFor(g){return subjectsByGrade[g]||subjectsByGrade[7]}
+function setOptions(el,arr){$(el).innerHTML=arr.map(x=>`<option value="${escapeHtml(x)}">${escapeHtml(x)}</option>`).join('')}
+function updateQuizSubjects(){const g=$('quizGrade').value;setOptions('quizSubject',subjectsFor(g));updateChapters()}
+function updateChapters(){const s=$('quizSubject').value;let n=Math.max(1,bankFor(s).length);let a=Array.from({length:n},(_,i)=>i+1);$('chapterFrom').innerHTML=a.map(x=>`<option value="${x}">پرسش ${fa(x)}</option>`).join('');$('chapterTo').innerHTML=a.map(x=>`<option value="${x}">پرسش ${fa(x)}</option>`).join('');$('chapterTo').value=n;scopeChanged()}
+function scopeChanged(){let v=$('quizScope').value;$('chapterFromWrap').style.display=v==='all'?'none':'block';$('chapterToWrap').style.display=v==='between'?'block':'none';}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+setOptions('solveSubject',subjectsFor(7));setOptions('mistakeSubject',subjectsFor(7));$('langLevel')?.addEventListener('change',renderLanguageWords);$('solveGrade').addEventListener('change',()=>setOptions('solveSubject',subjectsFor($('solveGrade').value)));
+updateQuizSubjects();
+setOptions('smartWeak',subjectsFor(7));setOptions('smartStrong',subjectsFor(7));setOptions('smartExamSubject',subjectsFor(7));setOptions('coachSubject',subjectsFor(7));
+$('smartGrade').addEventListener('change',()=>{setOptions('smartWeak',subjectsFor($('smartGrade').value));setOptions('smartStrong',subjectsFor($('smartGrade').value));setOptions('smartExamSubject',subjectsFor($('smartGrade').value));});$('coachGrade').addEventListener('change',()=>setOptions('coachSubject',subjectsFor($('coachGrade').value)));
+$('quizGrade').value=data.settings.grade;$('advGrade').value=data.settings.grade;$('solveGrade').value=data.settings.grade;$('defaultGrade').value=data.settings.grade;$('smartGrade').value=data.settings.grade;$('coachGrade').value=data.settings.grade;setOptions('solveSubject',subjectsFor(data.settings.grade));setOptions('smartWeak',subjectsFor(data.settings.grade));setOptions('smartStrong',subjectsFor(data.settings.grade));setOptions('smartExamSubject',subjectsFor(data.settings.grade));setOptions('coachSubject',subjectsFor(data.settings.grade));setOptions('mistakeSubject',subjectsFor(data.settings.grade));
+$('planDate').value=localDateValue();
+$('solveImage').addEventListener('change',e=>{const f=e.target.files[0];if(!f){$('imagePreview').style.display='none';return}if(f.size>5*1024*1024){alert('حجم تصویر باید کمتر از ۵ مگابایت باشد.');e.target.value='';return}if(!/^image\/(png|jpeg|webp)$/.test(f.type)){alert('فرمت تصویر پشتیبانی نمی‌شود.');e.target.value='';return}$('imagePreview').src=URL.createObjectURL(f);$('imagePreview').style.display='block'});
+function sendAdvisor(){const msg=$('advMessage').value.trim();if(!msg)return alert('پیام را بنویس.');appendBubble('user',msg);const t=$('advTopic').value;let reply='برای راهنمایی دقیق‌تر، مسئله‌ات را به یک هدف کوچک تبدیل کن؛ سپس ۲۵ دقیقه روی آن کار کن و ۵ دقیقه استراحت داشته باش. در پایان، چیزی را که یاد گرفتی بدون نگاه‌کردن به کتاب برای خودت توضیح بده.';if(/امتحان|آزمون/.test(msg))reply='برای آمادگی امتحان، ابتدا مباحث را فهرست کن، از هر مبحث چند تمرین حل کن و اشتباه‌هایت را در یک دفتر جدا بنویس. شب قبل، مرور سبک و خواب کافی بهتر از مطالعه فشرده و طولانی است.';else if(/تمرکز|حواس/.test(msg))reply='برای بهترشدن تمرکز، یک کار مشخص انتخاب کن، اعلان‌های غیرضروری را خاموش کن و با بازه‌های کوتاه مطالعه شروع کن. اگر حواست پرت شد، بدون سرزنش به همان کار برگرد.';else if(/برنامه|زمان/.test(msg))reply='سه کار مهم امروز را انتخاب کن، برای هرکدام زمان واقع‌بینانه بگذار و بین درس‌های دشوار و آسان جابه‌جایی ایجاد کن. برنامه را در بخش برنامه‌ریز ثبت کن.';appendBubble('bot',reply+'\n\nیادآوری: این پاسخ راهنمای آفلاین و از پیش‌تعریف‌شده است، نه پاسخ تولیدشده توسط هوش مصنوعی.');$('advMessage').value='';log('مشاوره آفلاین',t+'؛ '+msg);}
+function appendBubble(type,text){let d=document.createElement('div');d.className='bubble '+type;d.textContent=text;$('chatLog').append(d);$('chatLog').scrollTop=$('chatLog').scrollHeight}
+function clearChat(){$('chatLog').innerHTML='<div class="bubble bot">گفت‌وگو پاک شد. پس از اتصال API می‌توانی دوباره سؤال بپرسی.</div>'}
+function submitSolve(){const q=$('solveText').value.trim(),f=$('solveImage').files[0];if(!q&&!f)return alert('متن یا تصویر سؤال را وارد کن.');if(!q&&f){$('solveResult').textContent='تصویر بارگذاری شد و پیش‌نمایش آن در بالا دیده می‌شود؛ تشخیص متن و حل تصویر هنوز در این نسخه فعال نیست و به موتور بینایی نیاز دارد.';log('ثبت سؤال تصویری',f.name);return}const s=$('solveSubject').value;let msg='سؤال ثبت شد. برای حل دقیق، داده‌های مسئله و چیزی را که باید پیدا شود مشخص کن. سپس راه‌حل را مرحله‌به‌مرحله بنویس و پاسخ را با صورت سؤال بررسی کن.';if(/\d+/.test(q)&&/\+|\-|×|÷|\*/.test(q))msg='این سؤال احتمالاً محاسباتی است. ابتدا عبارت را به بخش‌های کوچک‌تر تقسیم کن، ترتیب انجام عملیات را رعایت کن و نتیجه را با جایگذاری یا محاسبه معکوس بررسی کن. برای اینکه جواب عددی مطمئن بدهم، باید متن کامل و خوانای سؤال در موتور حل‌گر پردازش شود.';$('solveResult').textContent=`پایه ${$('solveGrade').value} · ${s}\n\n${msg}\n\nاین راهنمای اولیه آفلاین است و پاسخ نهاییِ حل‌شده توسط هوش مصنوعی محسوب نمی‌شود.`;log('ثبت سؤال متنی',q);} 
+function resetSolve(){$('solveText').value='';$('solveImage').value='';$('imagePreview').style.display='none';$('solveResult').textContent='فرم پاک شد.'}
+const questionBank={
+'ریاضی':[
+['حاصل ۷ × ۸ کدام است؟',['۵۴','۵۶','۶۴','۴۸'],1,'آسان','ضرب ۷ در ۸ برابر ۵۶ است.'],
+['اگر x + ۹ = ۱۵ باشد، x چند است؟',['۵','۶','۷','۸'],1,'متوسط','با کم‌کردن ۹ از دو طرف، x=۶ می‌شود.'],
+['محیط مربعی با ضلع ۵ سانتی‌متر چند سانتی‌متر است؟',['۱۰','۱۵','۲۰','۲۵'],2,'آسان','محیط مربع برابر چهار برابر ضلع است: ۴×۵=۲۰.'],
+['کدام عدد اول است؟',['۹','۱۵','۱۷','۲۱'],2,'متوسط','۱۷ فقط بر ۱ و خودش بخش‌پذیر است.'],
+['یک‌چهارم ۸۰ چند است؟',['۱۰','۱۵','۲۰','۲۵'],2,'آسان','۸۰ تقسیم بر ۴ برابر ۲۰ است.'],
+['میانگین ۴، ۶ و ۸ کدام است؟',['۵','۶','۷','۸'],1,'متوسط','مجموع ۱۸ است و تقسیم بر ۳ برابر ۶ می‌شود.'],
+['حاصل ۳۶ ÷ ۴ + ۲ کدام است؟',['۹','۱۱','۱۲','۱۴'],1,'آسان','ابتدا تقسیم: ۳۶÷۴=۹؛ سپس ۹+۲=۱۱.'],
+['اگر ۵x=۴۰ باشد، x چند است؟',['۶','۷','۸','۹'],2,'آسان','دو طرف را بر ۵ تقسیم می‌کنیم؛ x=۸.'],
+['کسر ۳/۴ به درصد چند است؟',['۲۵٪','۵۰٪','۷۵٪','۸۰٪'],2,'متوسط','۳ تقسیم بر ۴ برابر ۰٫۷۵ یا ۷۵ درصد است.'],
+['مساحت مستطیل با طول ۸ و عرض ۳ چند واحد مربع است؟',['۱۱','۲۲','۲۴','۲۸'],2,'آسان','مساحت مستطیل برابر طول ضربدر عرض است: ۸×۳=۲۴.'],
+['کدام عدد بر ۳ بخش‌پذیر است؟',['۱۲۴','۲۳۱','۴۰۱','۵۰۲'],1,'متوسط','مجموع رقم‌های ۲۳۱ برابر ۶ است و بر ۳ بخش‌پذیر است.'],
+['اگر قیمت ۲۰۰ هزار تومان با ۱۰ درصد تخفیف کم شود، مقدار تخفیف چقدر است؟',['۱۰ هزار','۱۵ هزار','۲۰ هزار','۳۰ هزار'],2,'متوسط','۱۰ درصد ۲۰۰ هزار برابر ۲۰ هزار تومان است.'],
+['محیط مستطیل با طول ۷ و عرض ۲ چقدر است؟',['۹','۱۴','۱۸','۲۱'],2,'آسان','محیط برابر ۲×(۷+۲)=۱۸ است.'],
+['حاصل ۲ به توان ۳ کدام است؟',['۶','۸','۹','۱۲'],1,'آسان','۲×۲×۲=۸.']
+],
+'علوم تجربی':[
+['کدام بخش گیاه بیشتر آب را جذب می‌کند؟',['برگ','ریشه','گل','میوه'],1,'آسان','ریشه آب و مواد معدنی را از خاک جذب می‌کند.'],
+['تبدیل مایع به گاز چه نام دارد؟',['میعان','انجماد','تبخیر','ذوب'],2,'آسان','تبدیل مایع به گاز تبخیر نام دارد.'],
+['کدام سیاره به خورشید نزدیک‌تر است؟',['زمین','مریخ','زهره','عطارد'],3,'آسان','عطارد نزدیک‌ترین سیاره به خورشید است.'],
+['واحد اصلی اندازه‌گیری نیرو چیست؟',['ژول','نیوتون','وات','متر'],1,'متوسط','نیرو با واحد نیوتون اندازه‌گیری می‌شود.'],
+['کدام اندام خون را پمپ می‌کند؟',['ریه','معده','قلب','کلیه'],2,'آسان','قلب خون را در بدن به گردش درمی‌آورد.'],
+['گیاهان در فتوسنتز بیشتر کدام گاز را جذب می‌کنند؟',['اکسیژن','کربن‌دی‌اکسید','نیتروژن','هیدروژن'],1,'متوسط','گیاهان برای فتوسنتز کربن‌دی‌اکسید جذب می‌کنند.'],
+['کدام ماده رسانای مناسب جریان برق است؟',['مس','چوب خشک','پلاستیک','لاستیک'],0,'آسان','مس فلزی رساناست و در سیم‌کشی کاربرد دارد.'],
+['کدام تغییر معمولاً برگشت‌پذیر است؟',['سوختن کاغذ','زنگ‌زدن آهن','ذوب شدن یخ','پختن تخم‌مرغ'],2,'آسان','آب با سرد شدن دوباره منجمد می‌شود.'],
+['وظیفه اصلی ریه‌ها چیست؟',['هضم غذا','تبادل گازها','پمپاژ خون','تولید ادرار'],1,'آسان','ریه‌ها اکسیژن را وارد خون و کربن‌دی‌اکسید را خارج می‌کنند.'],
+['کدام نیرو باعث افتادن اجسام به سوی زمین می‌شود؟',['اصطکاک','گرانش','مغناطیس','شناوری'],1,'آسان','گرانش اجسام را به سوی زمین جذب می‌کند.'],
+['کدام منبع انرژی تجدیدناپذیر است؟',['باد','نور خورشید','نفت','جریان آب'],2,'آسان','نفت در مقیاس زمانی انسانی به‌سرعت جایگزین نمی‌شود.']
+],
+'فارسی':[
+['کدام گزینه هم‌معنی «کوشا» است؟',['تنبل','تلاشگر','آرام','خسته'],1,'آسان','کوشا یعنی پرتلاش و اهل کوشش.'],
+['در عبارت «آسمان خندید» کدام آرایه دیده می‌شود؟',['تشبیه','جان‌بخشی','تضاد','تکرار'],1,'متوسط','خندیدن به آسمان نسبت داده شده؛ جان‌بخشی است.'],
+['جمع واژه «اثر» کدام است؟',['اثرات','اثرها','هر دو','اثران'],2,'متوسط','«اثرها» و «اثرات» هر دو کاربرد دارند.'],
+['در جمله «دانش‌آموز کتاب را خواند» نهاد کدام است؟',['کتاب','را','دانش‌آموز','خواند'],2,'متوسط','انجام‌دهنده کار، یعنی دانش‌آموز، نهاد جمله است.'],
+['کدام واژه هم‌خانواده «علم» است؟',['عالم','قلم','قلمرو','علامت'],0,'متوسط','عالم از خانواده واژگانی علم است.'],
+['مخالف «فروتن» کدام است؟',['متواضع','خودخواه','مهربان','آرام'],1,'آسان','خودخواه در برابر فروتن قرار می‌گیرد.'],
+['کدام جمله پرسشی است؟',['هوا سرد است.','چه زمانی می‌آیی؟','امروز درس خواندم.','چه روز خوبی!'],1,'آسان','نشانه پرسش در پایان جمله آمده است.'],
+['کدام واژه مخالف «آشکار» است؟',['روشن','پیدا','پنهان','واضح'],2,'آسان','مخالف آشکار، پنهان است.']
+],
+'مطالعات اجتماعی':[
+['قانون اساسی چه چیزی را مشخص می‌کند؟',['قواعد پایه اداره کشور','آب‌وهوای کشور','قیمت کالاها','برنامه روزانه مدرسه'],0,'متوسط','قانون اساسی اصول و ساختار اصلی اداره کشور را تعیین می‌کند.'],
+['کدام مورد از منابع طبیعی تجدیدپذیر است؟',['نفت','گاز','نور خورشید','زغال‌سنگ'],2,'آسان','نور خورشید منبعی تجدیدپذیر است.'],
+['نقشه برای چه کاری به کار می‌رود؟',['نمایش مکان‌ها','اندازه‌گیری دما','سنجش وزن','تعیین زمان'],0,'آسان','نقشه نمایش ساده‌شده مکان‌ها و عوارض سطح زمین است.'],
+['کدام مورد نمونه‌ای از مشارکت اجتماعی است؟',['بی‌تفاوتی','همکاری در پاکیزگی محله','تخریب فضای عمومی','نادیده گرفتن قانون'],1,'آسان','همکاری داوطلبانه در امور محله نمونه مشارکت اجتماعی است.'],
+['جهت‌یابی روی نقشه معمولاً با کدام نشانه آسان‌تر می‌شود؟',['مقیاس','جهت شمال','راهنمای رنگ','عنوان'],1,'متوسط','علامت شمال جهت‌یابی روی نقشه را آسان می‌کند.'],
+['کدام مورد از حقوق شهروندی است؟',['دسترسی به آموزش','تخریب اموال عمومی','نادیده گرفتن حقوق دیگران','آلودگی محیط'],0,'آسان','آموزش از حقوق اساسی شهروندان است.']
+],
+'زبان انگلیسی':[
+['معنی واژه apple چیست؟',['پرتقال','سیب','موز','انگور'],1,'آسان','Apple به معنی سیب است.'],
+['گزینه درست را انتخاب کن: She ... a student.',['am','are','is','be'],2,'متوسط','برای فاعل سوم‌شخص مفرد از is استفاده می‌شود.'],
+['جمع book کدام است؟',['bookes','books','bookies','book'],1,'آسان','برای جمع بستن بیشتر اسم‌ها s اضافه می‌شود.'],
+['گزینه درست را انتخاب کن: They ... happy.',['is','am','are','be'],2,'آسان','برای فاعل They از are استفاده می‌شود.'],
+['معنی واژه teacher چیست؟',['دانش‌آموز','معلم','پزشک','کشاورز'],1,'آسان','Teacher به معنی معلم است.'],
+['جای خالی را کامل کن: I ... a book.',['has','have','having','haves'],1,'متوسط','با فاعل I از have استفاده می‌کنیم.']
+],
+'عربی':[
+['معنی «کتاب» چیست؟',['قلم','دفتر','کتاب','مدرسه'],2,'آسان','کتاب در عربی و فارسی هم‌معنی است.'],
+['«أنا» به چه معناست؟',['تو','من','او','ما'],1,'آسان','أنا یعنی من.'],
+['معنی «مدرسة» چیست؟',['مدرسه','کتاب','خانه','دوست'],0,'آسان','مدرسة به معنی مدرسه است.'],
+['معنی «هو» کدام است؟',['من','تو','او (مذکر)','ما'],2,'آسان','هو ضمیر سوم‌شخص مفرد مذکر است.']
+],
+'قرآن':[
+['قرآن کریم کتاب آسمانی کدام دین است؟',['اسلام','مسیحیت','یهودیت','زرتشتی'],0,'آسان','قرآن کتاب آسمانی مسلمانان است.'],
+['سوره حمد در کدام بخش نماز خوانده می‌شود؟',['رکعت اول و دوم','فقط قنوت','فقط تشهد','پس از سلام'],0,'آسان','سوره حمد در رکعت اول و دوم نماز خوانده می‌شود.'],
+['کدام رفتار در تلاوت قرآن شایسته است؟',['بی‌توجهی','رعایت احترام و توجه','عجله برای پایان','گفت‌وگوی بلند'],1,'آسان','تلاوت همراه با احترام و توجه انجام می‌شود.']
+],
+'پیام‌های آسمان':[
+['کدام گزینه نمونه‌ای از راست‌گویی است؟',['گفتن حقیقت','پنهان‌کردن حق دیگران','تمسخر دیگران','شکستن قول'],0,'آسان','راست‌گویی یعنی بیان حقیقت.'],
+['گذشت از خطای دیگران همراه با اصلاح رفتار چه ارزشی دارد؟',['کینه‌توزی','بخشش','تمسخر','بی‌مسئولیتی'],1,'متوسط','بخشش همراه با رفتار درست به بهبود رابطه‌ها کمک می‌کند.'],
+['در کمک به دیگران کدام رفتار مناسب‌تر است؟',['منت گذاشتن','کمک با احترام','تحقیر فرد','انتظار پاداش اجباری'],1,'آسان','کمک شایسته با احترام و بدون تحقیر انجام می‌شود.'],
+['امانت‌داری یعنی چه؟',['نگهداری درست از سپرده دیگران','استفاده بدون اجازه','فراموش کردن قول','پنهان کردن حقیقت'],0,'متوسط','امانت‌داری یعنی حفظ و بازگرداندن درست چیزی که به ما سپرده‌اند.'],
+['کدام رفتار نشانه مسئولیت‌پذیری است؟',['سرزنش دیگران','پذیرفتن نتیجه کار خود','نادیده گرفتن وظیفه','بهانه‌تراشی'],1,'متوسط','فرد مسئولیت‌پذیر سهم خود را می‌پذیرد و برای اصلاح تلاش می‌کند.']
+],
+'نگارش':[
+['کدام جمله نشانه‌گذاری درست‌تری دارد؟',['امروز باران آمد.','امروز باران آمد؟','امروز، باران آمد؟!؟','امروز باران آمد،'],0,'آسان','برای پایان جمله خبری از نقطه استفاده می‌شود.'],
+['در یک بند منسجم، جمله‌ها باید چه رابطه‌ای داشته باشند؟',['بی‌ارتباط باشند','درباره موضوعی مشترک باشند','همه پرسشی باشند','تکراری باشند'],1,'متوسط','جمله‌های یک بند باید حول یک موضوع اصلی سازمان یابند.'],
+['کدام مورد برای آغاز یک داستان مناسب‌تر است؟',['معرفی موقعیت و شخصیت','نوشتن نتیجه‌گیری','تکرار عنوان','فهرست منابع'],0,'آسان','آغاز داستان معمولاً موقعیت یا شخصیت را معرفی می‌کند.']
+],
+'علوم اجتماعی':[
+['کدام نهاد قانون‌گذاری کشور را بر عهده دارد؟',['مجلس شورای اسلامی','کتابخانه ملی','هلال احمر','شهرداری'],0,'متوسط','مجلس شورای اسلامی وظیفه قانون‌گذاری را بر عهده دارد.']
+]
+};
+function bankFor(subject){return questionBank[subject]||[
+[`کدام گزینه درباره درس ${subject} درست‌تر است؟`,['مطالعه و تمرین به یادگیری کمک می‌کند','تمرین هیچ فایده‌ای ندارد','مرور همیشه بی‌فایده است','یادگیری بدون توجه بهتر است'],0,'آسان','مطالعه منظم و تمرین به یادگیری کمک می‌کند.'],
+[`برای یادگیری بهتر ${subject} چه کاری مناسب‌تر است؟`,['مرور و تمرین','حفظ بدون فهم','رها کردن تمرین','مطالعه نامنظم'],0,'متوسط','مرور و تمرین منظم به تثبیت یادگیری کمک می‌کند.']
+]}
+let quizTimerHandle=null, quizSeconds=0;
+function shuffleArray(a){let x=[...a];for(let i=x.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
+function generateQuiz(){
+ const sub=$('quizSubject').value,grade=$('quizGrade').value,scope=$('quizScope').value;
+ const from=+$('chapterFrom').value,to=+$('chapterTo').value;
+ if(scope==='between'&&from>to)return alert('شماره پرسش شروع نباید از شماره پرسش پایان بزرگ‌تر باشد.');
+ const requested=+$('quizCount').value,level=$('quizLevel').value,type=$('quizType').value;
+ if(!Number.isInteger(requested)||requested<1)return alert('تعداد سؤال معتبر نیست.');
+ let sourcePool=bankFor(sub).map((q,i)=>({...q,_source:'نمونه داخلی',_index:i}));
+ const authored=(data.academy?.questions||[]).filter(q=>String(q.grade)===String(grade)&&q.subject===sub&&['mcq','truefalse'].includes(q.type)).map(q=>[q.text,q.type==='truefalse'?['درست','نادرست']:q.opts,q.type==='truefalse'?(q.answer==='درست'?0:1):Math.max(0,Number(q.answer)-1),q.level||'متوسط',q.explanation||'',{_source:'بانک شخصی',_topic:q.topic||''}]);
+ sourcePool=sourcePool.concat(authored);
+ // شماره‌های این بخش شماره ردیف بانک هستند، نه فصل رسمی کتاب.
+ if(scope==='one') sourcePool=sourcePool.slice(Math.max(0,from-1),Math.max(0,from));
+ if(scope==='between') sourcePool=sourcePool.slice(Math.max(0,from-1),Math.max(0,to));
+ let pool=sourcePool.filter(q=>level==='ترکیبی'||q[3]===level||(level==='سخت'&&q[3]==='متوسط'));
+ if(!pool.length && sourcePool.length) pool=sourcePool;
+ pool=shuffleArray(pool);
+ // The current offline bank is small: never silently duplicate questions to pretend it is a full test.
+ const selected=shuffleArray(pool).slice(0,requested);
+ if(!selected.length)return alert('برای این درس و محدوده، پرسشی در بانک نمونه وجود ندارد.');
+ const qs=selected.map(q=>({q:q[0],opts:q[1],ans:q[2],level:q[3],exp:q[4],source:q[5]?q[5]._source:'نمونه داخلی',topic:q[5]?. _topic||'',type:type==='short'?'short':type==='mcq'?'mcq':(Math.random()<.25?'short':'mcq')}));
+ if(data.settings.shuffle!==false)shuffleArray(qs);
+ const minutes=+$('quizMinutes').value;
+ currentQuiz={sub,grade,qs,requested,scope,from,to,mode:$('quizMode').value,minutes,started:Date.now(),finished:false};
+ data.quizzes.unshift({sub,grade,count:qs.length,date:new Date().toLocaleString('fa-IR')});data.quizzes=data.quizzes.slice(0,100);saveData();
+ log('ساخت آزمون',`پایه ${grade}، ${sub}، ${qs.length} سؤال`);renderQuiz();
+ if(quizTimerHandle)clearInterval(quizTimerHandle);
+ if(minutes>0){quizSeconds=minutes*60;$('quizTimer').style.display='block';updateQuizTimer();quizTimerHandle=setInterval(()=>{quizSeconds--;updateQuizTimer();if(quizSeconds<=0){clearInterval(quizTimerHandle);quizTimerHandle=null;alert('زمان آزمون تمام شد؛ پاسخ‌ها تصحیح می‌شوند.');gradeQuiz(true)}},1000)}else $('quizTimer').style.display='none';
+ if(qs.length<requested){let n=document.createElement('div');n.className='notice warning';n.textContent=`بانک نمونه این درس فقط ${fa(qs.length)} پرسش متفاوت در محدوده انتخابی دارد؛ برای جلوگیری از تکرار، آزمون با همین تعداد ساخته شد. این بخش‌بندی، فصل‌بندی رسمی کتاب درسی نیست.`;$('quizOutput').prepend(n)}
+}
+function updateQuizTimer(){let m=Math.floor(quizSeconds/60),s=quizSeconds%60;$('quizTimer').textContent=`زمان باقی‌مانده: ${fa(m)}:${String(s).padStart(2,'0')}`}
+function normalizeAnswer(v){return String(v||'').trim().toLowerCase().replace(/[\u064a]/g,'ی').replace(/[\u0643]/g,'ک').replace(/[\u0640\u064b-\u065f]/g,'').replace(/[.,،؛!?؟\s]/g,'')}
+function renderQuiz(){
+ const qz=currentQuiz;if(!qz)return;const box=$('quizOutput');box.innerHTML=`<h3>آزمون ${escapeHtml(qz.sub)} — پایه ${fa(qz.grade)}</h3><p class="small">${qz.mode==='exam'?'حالت شبیه‌سازی آزمون':'حالت تمرینی'} · ${fa(qz.qs.length)} سؤال${qz.scope==='all'?' · کل بانک نمونه':qz.scope==='one'?' · یک بخش از بانک نمونه':' · بازه بخش‌های بانک نمونه'}</p>`;
+ qz.qs.forEach((q,i)=>{const d=document.createElement('div');d.className='qitem';const h=document.createElement('b');h.textContent=`${fa(i+1)}. ${q.q}`;d.append(h);const meta=document.createElement('div');meta.className='small';meta.textContent=`منبع: ${q.source||'نمونه داخلی'}${q.topic?' · مبحث: '+q.topic:''}`;d.append(meta);if(q.type==='short'){const inp=document.createElement('input');inp.type='text';inp.id=`answer_${i}`;inp.placeholder='پاسخ کوتاه را بنویس';d.append(inp)}else{q.opts.forEach((o,j)=>{const l=document.createElement('label'),inp=document.createElement('input');inp.type='radio';inp.name='q'+i;inp.value=j;l.append(inp,document.createTextNode(o));d.append(l)})}box.append(d)});
+ const b=document.createElement('button');b.className='primary';b.textContent='پایان و تصحیح آزمون';b.onclick=()=>gradeQuiz(false);box.append(b);
+}
+function playQuizFeedback(ok){if(!data.settings.sound)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C(),osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.value=ok?740:260;gain.gain.setValueAtTime(.08,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.18);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.18);osc.onended=()=>ctx.close()}catch(e){console.warn('پخش صدای بازخورد ممکن نشد',e)}}
+function gradeQuiz(auto=false){
+ if(!currentQuiz||currentQuiz.finished)return;if(quizTimerHandle){clearInterval(quizTimerHandle);quizTimerHandle=null}currentQuiz.finished=true;
+ let correct=0,wrong=0,blank=0,answers=[];
+ currentQuiz.qs.forEach((q,i)=>{let v=null,ok=false;if(q.type==='short'){const field=$(`answer_${i}`);const raw=field?field.value.trim():'';v=raw||null;ok=!!raw&&normalizeAnswer(raw)===normalizeAnswer(q.opts[q.ans])}else{const chosen=document.querySelector(`input[name="q${i}"]:checked`);v=chosen?+chosen.value:null;ok=v===q.ans}if(ok)correct++;else if(v===null||v==='')blank++;else wrong++;answers.push({question:q.q,chosen:v,chosenText:q.type==='short'?(v||''):(v===null?'':q.opts[v]),correct:q.ans,correctText:q.opts[q.ans],explanation:q.exp,ok,type:q.type})});
+ const total=currentQuiz.qs.length,percent=total?Math.round(correct/total*100):0,pass=percent>=+(data.settings.passMark||70);
+ playQuizFeedback(percent>=+(data.settings.passMark||70));
+ const record={id:Date.now(),sub:currentQuiz.sub,grade:currentQuiz.grade,total,correct,wrong,blank,percent,pass,date:new Date().toLocaleString('fa-IR'),mode:currentQuiz.mode,answers};data.reports=data.reports||[];data.reports.unshift(record);data.reports=data.reports.slice(0,200);saveData();
+ const box=$('quizOutput'),result=document.createElement('div');result.className='notice';result.textContent=`${pass?'نتیجه: قبول':'نتیجه: نیاز به مرور'} | ${fa(correct)} درست، ${fa(wrong)} نادرست، ${fa(blank)} بی‌پاسخ | درصد: ${fa(percent)}٪ | حدنصاب: ${fa(data.settings.passMark||70)}٪`;box.prepend(result);
+ if(data.settings.explain!==false||currentQuiz.mode==='practice'){currentQuiz.qs.forEach((q,i)=>{const d=box.querySelectorAll('.qitem')[i];if(!d)return;const p=document.createElement('p');p.className='small';p.textContent=`پاسخ صحیح: ${q.opts[q.ans]} | ${q.exp}`;d.append(p)})}
+ const done=document.createElement('p');done.className='small';done.textContent='نتیجه در کارنامه ذخیره شد. توجه: پاسخ کوتاه با تطبیق دقیق متن تصحیح می‌شود و پاسخ‌های هم‌معنی را تشخیص نمی‌دهد.';box.append(done);log('تصحیح آزمون',`${currentQuiz.sub}: ${percent} درصد`);renderReports();
+}
+function printQuiz(){if(!currentQuiz)return alert('ابتدا آزمون بساز.');window.print()}
+function selectedValues(id){return Array.from($(id).selectedOptions).map(o=>o.value)}
+function restorePlannerProfile(){const p=data.learnerProfile||{};['smartGrade','smartGoal','smartMinutes','smartStart','smartDeadline','smartExamSubject','smartStyle','smartBlock','smartBreak','smartHomework','smartIntensity','smartBusy','smartContext'].forEach(id=>{if(p[id]!==undefined&&$(id))$(id).value=p[id]});if(Array.isArray(p.weak))Array.from($('smartWeak').options).forEach(o=>o.selected=p.weak.includes(o.value));if(Array.isArray(p.strong))Array.from($('smartStrong').options).forEach(o=>o.selected=p.strong.includes(o.value));if(Array.isArray(p.days))document.querySelectorAll('#availableDays input').forEach(x=>x.checked=p.days.includes(+x.value));}
+function generateSmartWeek(){
+ const grade=$('smartGrade').value,weak=selectedValues('smartWeak'),strong=selectedValues('smartStrong'),examSub=$('smartExamSubject').value,mins=+$('smartMinutes').value,start=$('smartStart').value||'17:00',ctx=$('smartContext').value.trim(),goal=$('smartGoal').value,style=$('smartStyle').value,block=+$('smartBlock').value,brk=+$('smartBreak').value,homework=+$('smartHomework').value,intensity=$('smartIntensity').value;
+ const selectedDays=Array.from(document.querySelectorAll('#availableDays input:checked')).map(x=>+x.value);if(!selectedDays.length)return alert('حداقل یک روز قابل مطالعه انتخاب کن.');data.learnerProfile={smartGrade:grade,smartGoal:goal,smartMinutes:mins,smartStart:start,smartDeadline:$('smartDeadline').value,smartExamSubject:examSub,smartStyle:style,smartBlock:block,smartBreak:brk,smartHomework:homework,smartIntensity:intensity,smartBusy:$('smartBusy').value,smartContext:ctx,weak,strong,days:selectedDays};
+ const academyWeak=(data.academy?.mastery||[]).filter(m=>!m.resolved),mistakes=[...(data.mistakes||[]).filter(m=>!m.resolved),...academyWeak],mistakeCounts={};mistakes.forEach(m=>mistakeCounts[m.subject]=(mistakeCounts[m.subject]||0)+1);
+ const all=subjectsFor(grade),due=$('smartDeadline').value,days=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
+ const daysToExam=due?(new Date(due+'T23:59:59').getTime()-Date.now())/86400000:null;const examSoon=daysToExam!==null&&daysToExam>=0&&daysToExam<=7;const priority=[...new Set([...(examSoon&&examSub?[examSub]:[]),...weak,...Object.keys(mistakeCounts).sort((a,b)=>mistakeCounts[b]-mistakeCounts[a]),...all.filter(x=>!weak.includes(x)&&!strong.includes(x))])].filter(x=>all.includes(x));
+ if(!priority.length)return alert('فهرست درس‌ها برای این پایه خالی است.');
+ const now=new Date(),sat=new Date(now);sat.setDate(now.getDate()-((now.getDay()+1)%7));const [sh,sm]=start.split(':').map(Number);let made=[],cursor=0,weeklyMin=0;
+ selectedDays.forEach(dayIndex=>{let date=new Date(sat);date.setDate(sat.getDate()+dayIndex);if(localDateValue(date)<localDateValue(now))date.setDate(date.getDate()+7);let available=Math.max(25,mins-homework);if(dayIndex===6)available=Math.min(available,Math.max(block,Math.round(mins*.65)-homework));let slots=Math.max(1,Math.min(4,Math.floor((available+brk)/(block+brk))));let offset=0;
+ for(let j=0;j<slots&&available>=15;j++){let sub=priority[cursor%priority.length];cursor++;let duration=Math.min(block,available);if(duration<15)break;let hTotal=sh*60+sm+offset,time=String(Math.floor(hTotal/60)%24).padStart(2,'0')+':'+String(hTotal%60).padStart(2,'0');let weakFlag=weak.includes(sub)||mistakeCounts[sub];let kind=j===0?'یادگیری و فهم مفهوم':j===1?'تمرین فعال و حل مسئله':j===2?'بازیابی از حافظه و مرور':'آزمون کوتاه و بررسی خطا';let desc=(weakFlag?'اولویت تقویتی؛ ':'')+kind+'؛ روش: '+style+'. '+(mistakeCounts[sub]?`توجه به ${mistakeCounts[sub]} اشتباه ثبت‌شده. `:'')+(goal==='exam'?'در پایان چند سؤال بدون نگاه به پاسخ حل کن.':goal==='homework'?'تکلیف را انجام بده و پاسخ‌ها را بررسی کن.':'نکته‌های اصلی را از حافظه بازگو کن.');made.push({id:Date.now()+made.length+Math.random(),title:sub+' — '+kind,date:localDateValue(date),time,duration,desc,done:false,status:'pending',actualMinutes:0,understanding:null,reviewNote:'',smart:true,subject:sub,day:dayIndex});weeklyMin+=duration;available-=duration;offset+=duration+brk;}
+ });
+ if(!made.length)return alert('با این زمان‌ها جلسه‌ای ساخته نشد؛ زمان مطالعه را بیشتر کن.');
+ data.plans=data.plans.filter(p=>!p.smart).concat(made);saveData();renderPlans();
+ const distribution=days.map((d,i)=>`${d}: ${fa(made.filter(p=>p.day===i).length)} جلسه`).filter((x,i)=>selectedDays.includes(i)).join('\n');
+ const summary=`برنامه پیشنهادی هفتگی — پایه ${fa(grade)}\nهدف: ${$('smartGoal').selectedOptions[0].text}\nزمان آزاد اعلام‌شده: روزانه ${fa(mins)} دقیقه؛ زمان تکالیف جداشده: ${fa(homework)} دقیقه\nروزهای مطالعه: ${selectedDays.map(x=>days[x]).join('، ')}\nطول هر نوبت: ${fa(block)} دقیقه؛ استراحت: ${fa(brk)} دقیقه\nدرس‌های اولویت‌دار: ${weak.join('، ')||'بر اساس اشتباه‌های ثبت‌شده و چرخش همه درس‌ها'}\nدرس‌های قوی: ${strong.join('، ')||'مشخص نشده'}\nاشتباه‌های باز ثبت‌شده: ${fa(mistakes.length)}\nروش یادگیری: ${style}\n${due?'مهلت هدف: '+due+'\n':''}${examSoon&&examSub?'درس امتحان نزدیک: '+examSub+' (در اولویت)\n':''}${$('smartBusy').value?'برنامه ثابت اعلام‌شده: '+$('smartBusy').value+'\n':''}${ctx?'توضیحات: '+ctx+'\n':''}\nتوزیع جلسات:\n${distribution}\nمجموع ${fa(made.length)} جلسه و ${fa(weeklyMin)} دقیقه به برنامه اضافه شد.\n\nمنطق برنامه: درس‌های ضعیف و دارای اشتباه ثبت‌شده زودتر تکرار می‌شوند؛ هر جلسه هدف مشخص دارد و بین جلسه‌ها استراحت در نظر گرفته شده است. این برنامه الگوریتمی و آفلاین است، نه خروجی هوش مصنوعی؛ اطلاعات مدرسه و کلاس را خودت در زمان‌بندی لحاظ کن.`;
+ $('smartResult').textContent=summary;log('ساخت برنامه هفتگی',`پایه ${grade}؛ ${made.length} جلسه؛ ${weak.join('، ')}`);
+}
+function clearSmartWeek(){if(!confirm('فقط جلسه‌های ساخته‌شده توسط برنامه‌ریز هوشمند حذف شوند؟'))return;data.plans=data.plans.filter(p=>!p.smart);saveData();renderPlans();$('smartResult').textContent='جلسه‌های پیشنهادی حذف شدند.'}
+function teachFromZero(){
+ const topic=$('coachTopic').value.trim(),sub=$('coachSubject').value,grade=$('coachGrade').value,level=$('coachLevel').value,problem=$('coachProblem').value.trim();if(!topic)return alert('نام مبحث را بنویس.');
+ let method=/انگلیسی|زبان/.test(sub)?'واژه را در یک جمله واقعی به‌کار ببر، تلفظ را با صدای بلند تمرین کن، سپس جمله را بدون نگاه‌کردن بازسازی کن. دستور زبان را با مقایسه چند مثال یاد بگیر، نه فقط حفظ‌کردن تعریف.':/عربی/.test(sub)?'ابتدا معنی واژه‌های کلیدی را یاد بگیر، سپس نقش کلمه را در جمله پیدا کن. یک مثال ساده بساز و همان الگو را با واژه‌های تازه تغییر بده.':/ریاضی/.test(sub)?'ابتدا معنی نمادها و مفهوم را با یک مثال روزمره روشن کن. یک نمونه حل‌شده را خط‌به‌خط بررسی کن، بعد نمونه مشابه را بدون دیدن پاسخ حل کن و دلیل هر مرحله را توضیح بده.':/علوم/.test(sub)?'از یک پدیده قابل مشاهده شروع کن؛ پیش‌بینی کن چه اتفاقی می‌افتد، علت را با مفهوم علمی توضیح بده و سپس آن را در یک مثال تازه به‌کار ببر.':/فارسی|نگارش/.test(sub)?'معنی و کاربرد را در متن پیدا کن، یک نمونه را تحلیل کن، سپس خودت جمله یا متن کوتاهی بساز و آن را با معیارهای درس بررسی کن.':'موضوع را به چند مفهوم کوچک تقسیم کن؛ هر مفهوم را با زبان خودت توضیح بده، یک مثال عینی پیدا کن و سپس بدون نگاه‌کردن آن را بازگو کن.';
+ let out=`مسیر یادگیری از پایه — ${sub}: ${topic}\nپایه: ${grade}\nوضعیت فعلی: ${level}\n\nگام ۱ | پیش‌نیازها\nقبل از شروع، واژه‌ها و مفهوم‌های لازم را فهرست کن. هر موردی را که نمی‌توانی توضیح بدهی، جداگانه یاد بگیر.\n\nگام ۲ | توضیح ساده\nموضوع «${topic}» را به زبان خودت در یک جمله تعریف کن. سپس بپرس: چه چیزی است؟ چرا به‌وجود می‌آید یا به چه کار می‌آید؟ یک مثال روزمره برایش پیدا کن.\n\nگام ۳ | روش تمرین پیشنهادی\n${method}\n\nگام ۴ | بازیابی از حافظه\nمنبع را ببند و سه نکته اصلی را بنویس. بعد پاسخ خودت را با کتاب یا جزوه مقایسه کن.\n\nگام ۵ | تمرین پلکانی\n۱) یک نمونه بسیار ساده؛ ۲) دو نمونه معمولی؛ ۳) یک نمونه متفاوت که مجبور شوی مفهوم را به‌کار ببری. اشتباه را فقط اصلاح نکن؛ علتش را بنویس.\n\nگام ۶ | سنجش تسلط\nاگر بتوانی موضوع را بدون کمک در دو دقیقه توضیح بدهی و یک تمرین تازه را حل کنی، به مرحله بعد برو. در غیر این صورت فقط همان گام دشوار را دوباره تمرین کن.\n\n${problem?'مشکل ثبت‌شده تو: '+problem+'\nاین مشکل را به یک پرسش کوچک تبدیل کن و هنگام تمرین فقط همان را هدف بگیر.':''}\n\nیادآوری: این یک چارچوب آموزشی عمومی است؛ برای توضیح دقیق محتوای همین مبحث، باید متن درس یا سؤال مشخص در اختیار برنامه باشد.`;
+ $('coachResult').textContent=out;$('noteTitle').value='آموزش از پایه: '+topic;$('noteCategory').value=sub;$('noteBody').value=out;showPage('notes');$('coachResult').textContent=out;log('ساخت مسیر یادگیری',sub+'؛ '+topic);
+}
+const languageWords={basic:[['morning','صبح','I study in the morning.'],['teacher','معلم','My teacher is kind.'],['question','پرسش','I have a question.'],['answer','پاسخ','Please write the answer.'],['friend','دوست','My friend likes music.'],['learn','یاد گرفتن','We learn English at school.']],middle:[['improve','بهتر کردن','I want to improve my English.'],['careful','دقیق و مراقب','Be careful when you cross the street.'],['although','اگرچه','Although it was cold, we went out.'],['discover','کشف کردن','Scientists discover new things.'],['practice','تمرین کردن','Practice helps you remember.'],['explain','توضیح دادن','Can you explain this rule?']],advanced:[['opportunity','فرصت','Reading gives us an opportunity to learn.'],['environment','محیط زیست','We should protect the environment.'],['confident','بااعتمادبه‌نفس','She feels confident before the test.'],['achievement','دستاورد','Finishing the project was an achievement.'],['reliable','قابل اعتماد','Use reliable sources for research.'],['curious','کنجکاو','Curious students ask useful questions.']]};
+const grammarBank={present:{title:'حال ساده',tip:'برای عادت‌ها و واقعیت‌ها استفاده می‌شود. با he / she / it معمولاً به فعل s یا es اضافه می‌شود.',q:'My sister ___ to school every day.',opts:['go','goes','going'],ans:1,why:'فاعل My sister سوم‌شخص مفرد است؛ پس goes درست است.'},continuous:{title:'حال استمراری',tip:'برای کاری که اکنون در حال انجام است: am / is / are + فعل ing.',q:'Look! The children ___ football.',opts:['play','plays','are playing'],ans:2,why:'Look! نشان می‌دهد کار اکنون در حال انجام است؛ are playing.'},past:{title:'گذشته ساده',tip:'برای کاری که در گذشته تمام شده است؛ فعل باقاعده ed می‌گیرد و فعل‌های بی‌قاعده شکل ویژه دارند.',q:'Yesterday, we ___ a museum.',opts:['visit','visited','visiting'],ans:1,why:'Yesterday زمان گذشته است؛ شکل گذشته visit یعنی visited.'},future:{title:'آینده با will',tip:'ساختار پایه: فاعل + will + شکل ساده فعل.',q:'I think it ___ rain tomorrow.',opts:['will','is','did'],ans:0,why:'برای پیش‌بینی آینده از will استفاده می‌کنیم.'},articles:{title:'حروف تعریف',tip:'a پیش از صدای همخوان، an پیش از صدای واکه و the برای چیز مشخص به‌کار می‌رود.',q:'She ate ___ apple.',opts:['a','an','the'],ans:1,why:'apple با صدای واکه آغاز می‌شود؛ an درست است.'},prepositions:{title:'حروف اضافه',tip:'at برای ساعت، on برای روز و تاریخ، in برای ماه/سال و بازه‌های کلی زمان.',q:'Our class starts ___ 8 o’clock.',opts:['in','on','at'],ans:2,why:'برای ساعت دقیق از at استفاده می‌کنیم.'}};
+function renderLanguageWords(){const level=$('langLevel')?.value||'basic',box=$('langWords');if(!box)return;box.innerHTML='';languageWords[level].forEach(w=>{const d=document.createElement('div');d.className='feature';const h=document.createElement('strong');h.textContent=w[0]+' — '+w[1];const p=document.createElement('p');p.textContent=w[2];d.append(h,p);box.append(d)});}
+function saveLanguageWords(){const level=$('langLevel').value;languageWords[level].forEach(w=>{if(!data.flashcards.some(c=>c.front==='معنی و کاربرد: '+w[0]))data.flashcards.unshift({id:Date.now()+Math.random(),grade:data.settings.grade,subject:'زبان انگلیسی',front:'معنی و کاربرد: '+w[0],back:w[1]+'\n'+w[2],due:Date.now(),interval:0,reviews:0})});saveData();renderFlashcards();log('واژه‌آموزی','افزودن واژه‌های سطح '+level);alert('واژه‌ها به فلش‌کارت‌ها اضافه شدند.');}
+function makeGrammarPractice(){const g=grammarBank[$('langGrammar').value],box=$('langGrammarBox');box.innerHTML='';const h=document.createElement('b');h.textContent=g.title;const tip=document.createElement('p');tip.textContent=g.tip;const q=document.createElement('p');q.textContent=g.q;const opts=document.createElement('div');opts.className='actions';g.opts.forEach((o,i)=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{box.querySelectorAll('button').forEach(x=>x.disabled=true);const r=document.createElement('p');r.className='notice '+(i===g.ans?'':'warning');r.textContent=(i===g.ans?'آفرین، درست است. ':'این گزینه درست نیست. ')+g.why;box.append(r);log('تمرین زبان',g.title+'؛ '+(i===g.ans?'درست':'نیازمند مرور'))};opts.append(b)});box.append(h,tip,q,opts);}
+function buildEnglishSentence(){let subject=$('langSubject').value,verb=$('langVerb').value,obj=$('langObject').value.trim(),tense=$('langTense').value;const third=['He','She'].includes(subject),past={study:'studied',play:'played',read:'read',watch:'watched',go:'went',like:'liked'},form=tense==='past'?past[verb]:tense==='future'?verb:(third?({study:'studies',play:'plays',read:'reads',watch:'watches',go:'goes',like:'likes'}[verb]):verb),sentence=tense==='future'?`${subject} will ${verb} ${obj}.`:`${subject} ${form} ${obj}.`;let explanation=tense==='past'?'فعل به شکل گذشته آمده است.':tense==='future'?'پس از will شکل ساده فعل می‌آید.':third?'برای he و she در حال ساده، شکل سوم‌شخص فعل استفاده می‌شود.':'برای I / you / we / they شکل ساده فعل در حال ساده به‌کار می‌رود.';$('langSentenceResult').textContent=sentence+'\n\n'+explanation+'\n\nمعنی تقریبی: '+(tense==='past'?'در گذشته ':tense==='future'?'در آینده ':'معمولاً ')+ ' '+subject+' '+verb+' '+obj;}
+function checkReading(n){$('langReadingResult').textContent=n===1?'درست است؛ متن می‌گوید Sara با برادرش به مدرسه می‌رود.':'این پاسخ در متن نیامده است. جمله اول را دوباره بخوان: Sara walks to school with her brother.';}
+function addMistake(){const subject=$('mistakeSubject').value,topic=$('mistakeTopic').value.trim(),question=$('mistakeQuestion').value.trim(),reason=$('mistakeReason').value,fix=$('mistakeFix').value.trim();if(!topic||!question)return alert('درس، مبحث و شرح اشتباه را وارد کن.');data.mistakes.unshift({id:Date.now(),subject,topic,question,reason,fix,date:new Date().toLocaleDateString('fa-IR'),resolved:false});saveData();log('ثبت اشتباه آموزشی',subject+'؛ '+topic);$('mistakeTopic').value='';$('mistakeQuestion').value='';$('mistakeFix').value='';renderMistakes();}
+function renderMistakes(){const box=$('mistakeList');if(!box)return;box.innerHTML='';const open=data.mistakes.filter(m=>!m.resolved);const summary=document.createElement('div');summary.className='notice';summary.textContent=`${fa(data.mistakes.length)} اشتباه ثبت شده · ${fa(open.length)} مورد برای مرور باقی مانده`;box.append(summary);if(!data.mistakes.length){box.innerHTML+='<div class="empty">هنوز اشتباهی ثبت نشده است.</div>';return;}data.mistakes.forEach(m=>{const d=document.createElement('div');d.className='qitem';const h=document.createElement('strong');h.textContent=m.subject+' · '+m.topic;const p=document.createElement('p');p.textContent=m.question;const meta=document.createElement('p');meta.className='small';meta.textContent='دلیل: '+m.reason+(m.fix?' | راه اصلاح: '+m.fix:'')+' | '+m.date;const actions=document.createElement('div');actions.className='actions';const done=document.createElement('button');done.textContent=m.resolved?'بازگرداندن به فهرست مرور':'یاد گرفتم و اصلاح شد';done.onclick=()=>{m.resolved=!m.resolved;saveData();renderMistakes()};const note=document.createElement('button');note.textContent='تبدیل به یادداشت';note.onclick=()=>{$('noteTitle').value='اشتباه '+m.subject+' — '+m.topic;$('noteCategory').value=m.subject;$('noteBody').value='سؤال: '+m.question+'\nدلیل اشتباه: '+m.reason+'\nراه اصلاح: '+(m.fix||'پس از مرور تکمیل شود.');};actions.append(done,note);d.append(h,p,meta,actions);box.append(d)});}
+function addPlan(){
+ let title=$('planTitle').value.trim(),date=$('planDate').value,time=$('planTime').value,duration=+$('planDuration').value;
+ if(!title||!date||!time||duration<5||duration>240)return alert('عنوان، تاریخ، زمان و مدت معتبر وارد کن.');
+ data.plans.push({id:Date.now()+Math.random(),title,date,time,duration,desc:$('planDesc').value.trim(),done:false,status:'pending',actualMinutes:0,understanding:null,reviewNote:'',createdAt:new Date().toISOString()});
+ saveData();log('برنامه‌ریزی',title);$('planTitle').value='';$('planDesc').value='';renderPlans();
+}
+function planStatus(p){return p.status||(p.done?'done':'pending')}
+function renderPlans(){
+ let box=$('planList');if(!box)return;box.innerHTML='';
+ let all=[...(data.plans||[])].sort((a,b)=>(a.date||'').concat(a.time||'').localeCompare((b.date||'')+(b.time||'')));
+ const today=localDateValue(),weekEnd=localDateValue(new Date(Date.now()+7*86400000));
+ let week=all.filter(p=>p.date>=today&&p.date<=weekEnd),done=week.filter(p=>planStatus(p)==='done').length,planned=week.reduce((n,p)=>n+(+p.duration||0),0),actual=week.reduce((n,p)=>n+(+p.actualMinutes||0),0),overdue=all.filter(p=>p.date<today&&planStatus(p)!=='done').length;
+ if($('planSummary'))$('planSummary').textContent=`۷ روز آینده: ${fa(week.length)} فعالیت · ${fa(done)} انجام‌شده · ${fa(planned)} دقیقه برنامه‌ریزی‌شده · ${fa(actual)} دقیقه مطالعه واقعی · ${fa(overdue)} کار عقب‌افتاده`;
+ const recent=all.filter(p=>planStatus(p)==='done'&&p.understanding!==null).slice(-5);
+ if($('planFollowup'))$('planFollowup').textContent=recent.length?recent.slice().reverse().map(p=>`${p.title}: میزان یادگیری ${p.understanding}/5؛ زمان واقعی ${p.actualMinutes||0} دقیقه${p.reviewNote?'؛ یادداشت: '+p.reviewNote:''}`).join('\n')+'\nجلسه‌هایی با درک پایین‌تر از ۳، خودکار برای مرور مجدد زمان‌بندی می‌شوند.':'برای فعال‌شدن پیگیری، پس از هر جلسه نتیجه و میزان فهم را ثبت کن.';
+ let filter=$('planFilter')?.value||'all',query=($('planSearch')?.value||'').trim().toLowerCase();
+ all=all.filter(p=>{let st=planStatus(p);if(filter==='open'&&st==='done')return false;if(filter==='today'&&p.date!==today)return false;if(filter==='overdue'&&!(p.date<today&&st!=='done'))return false;if(filter==='done'&&st!=='done')return false;return !query||`${p.title} ${p.desc||''} ${p.subject||''}`.toLowerCase().includes(query)});
+ if(!all.length){box.innerHTML='<div class="empty">کاری با این فیلتر پیدا نشد.</div>';return}
+ all.forEach(p=>{
+  const st=planStatus(p),late=p.date<today&&st!=='done',d=document.createElement('div');d.className='qitem';
+  const line=document.createElement('div');line.style.display='flex';line.style.justifyContent='space-between';line.style.gap='8px';
+  const t=document.createElement('strong');t.textContent=p.title;const status=document.createElement('span');status.className='tag';status.textContent=st==='done'?'انجام شد':st==='progress'?'در حال انجام':late?'عقب‌افتاده':'در انتظار';line.append(t,status);
+  const info=document.createElement('p');info.className='small';info.textContent=`${p.date||'—'} | ${p.time||'—'} | ${fa(p.duration||0)} دقیقه برنامه‌ریزی‌شده${p.actualMinutes?` | ${fa(p.actualMinutes)} دقیقه واقعی`:''}${p.desc?' | '+p.desc:''}`;
+  const actions=document.createElement('div');actions.className='actions';
+  const start=document.createElement('button');start.textContent=st==='progress'?'در حال انجام':'شروع جلسه';start.disabled=st==='done';start.onclick=()=>{p.status='progress';p.startedAt=new Date().toISOString();saveData();renderPlans();log('شروع فعالیت',p.title)};
+  const edit=document.createElement('button');edit.textContent='ویرایش';edit.onclick=()=>{let title=prompt('عنوان فعالیت:',p.title);if(title===null)return;let duration=prompt('مدت برنامه‌ریزی‌شده (دقیقه):',p.duration||30);if(duration===null)return;let n=Number(duration);if(!title.trim()||!Number.isFinite(n)||n<5||n>240)return alert('عنوان یا مدت معتبر نیست.');p.title=title.trim();p.duration=n;let desc=prompt('توضیح فعالیت:',p.desc||'');if(desc!==null)p.desc=desc;saveData();renderPlans()};
+  const del=document.createElement('button');del.className='danger';del.textContent='حذف';del.onclick=()=>{if(confirm('این فعالیت حذف شود؟')){data.plans=data.plans.filter(x=>x.id!==p.id);saveData();renderPlans()}};
+  actions.append(start,edit,del);d.append(line,info,actions);
+  if(st!=='done'){
+   const review=document.createElement('div');review.className='plan-review';
+   const f1=document.createElement('div');f1.className='field';const l1=document.createElement('label');l1.textContent='زمان واقعی (دقیقه)';const actual=document.createElement('input');actual.type='number';actual.min='0';actual.max='600';actual.value=p.actualMinutes||p.duration||30;f1.append(l1,actual);
+   const f2=document.createElement('div');f2.className='field';const l2=document.createElement('label');l2.textContent='میزان یادگیری از ۱ تا ۵';const rating=document.createElement('select');['۱ - نفهمیدم','۲ - ضعیف','۳ - متوسط','۴ - خوب','۵ - کاملاً مسلط'].forEach((v,i)=>{let o=document.createElement('option');o.value=i+1;o.textContent=v;if(String(i+1)===String(p.understanding||3))o.selected=true;rating.append(o)});f2.append(l2,rating);
+   const f3=document.createElement('div');f3.className='field';const l3=document.createElement('label');l3.textContent='نتیجه / ابهام باقی‌مانده';const note=document.createElement('textarea');note.value=p.reviewNote||'';note.placeholder='چه یاد گرفتم؟ کجا گیر کردم؟';f3.append(l3,note);
+   review.append(f1,f2,f3);const finish=document.createElement('button');finish.className='primary';finish.textContent='ثبت پایان جلسه و پیگیری';finish.onclick=()=>{
+    const mins=Math.max(0,Math.min(600,Number(actual.value)||0)),under=Number(rating.value);p.actualMinutes=mins;p.understanding=under;p.reviewNote=note.value.trim();p.done=true;p.status='done';p.completedAt=new Date().toISOString();
+    let follow=null;if(under<=2){let dt=new Date();dt.setDate(dt.getDate()+1);follow={id:Date.now()+Math.random(),title:'مرور مجدد: '+p.title,date:localDateValue(dt),time:p.time||'18:00',duration:Math.max(15,Math.min(30,+p.duration||25)),desc:'پیگیری خودکار به دلیل تسلط پایین؛ '+(p.reviewNote||'ابتدا پیش‌نیاز، سپس مثال و تمرین مشابه.'),done:false,status:'pending',smart:true,subject:p.subject||'',followupOf:p.id};data.plans.push(follow)}
+    saveData();renderPlans();log('ثبت نتیجه مطالعه',`${p.title}؛ ${mins} دقیقه؛ تسلط ${under}/5`);if(follow)alert('جلسه انجام شد. چون میزان یادگیری پایین ثبت شد، یک مرور مجدد برای فردا به برنامه اضافه شد.');
+   };d.append(review,finish);
+  }else{const outcome=document.createElement('p');outcome.className='small';outcome.textContent=`نتیجه ثبت‌شده: تسلط ${p.understanding??'ثبت‌نشده'}/5${p.reviewNote?' · '+p.reviewNote:''}`;const reopen=document.createElement('button');reopen.textContent='بازگشایی فعالیت';reopen.onclick=()=>{p.done=false;p.status='pending';saveData();renderPlans()};d.append(outcome,reopen)}
+  box.append(d);
+ });
+}
+function localDateValue(d=new Date()){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`}
+function setToday(){$('planDate').value=localDateValue()}
+function saveNote(){let title=$('noteTitle').value.trim(),body=$('noteBody').value.trim();if(!title||!body)return alert('عنوان و متن یادداشت را وارد کن.');data.notes.unshift({id:Date.now(),title,body,category:$('noteCategory').value,date:new Date().toLocaleString('fa-IR')});saveData();log('یادداشت','ذخیره: '+title);clearNoteForm();renderNotes()}
+function clearNoteForm(){$('noteTitle').value='';$('noteBody').value=''}
+function renderNotes(){let box=$('noteList'),q=($('noteSearch')?.value||'').toLowerCase();box.innerHTML='';let arr=data.notes.filter(n=>(n.title+n.body+n.category).toLowerCase().includes(q));if(!arr.length){box.innerHTML='<div class="empty">یادداشتی پیدا نشد.</div>';return}arr.forEach(n=>{let d=document.createElement('div');d.className='qitem';let h=document.createElement('strong');h.textContent=n.title;let tag=document.createElement('span');tag.className='tag';tag.textContent=n.category;let p=document.createElement('p');p.textContent=n.body;let sm=document.createElement('div');sm.className='small';sm.textContent=n.date;let del=document.createElement('button');del.className='danger';del.textContent='حذف';del.onclick=()=>{data.notes=data.notes.filter(x=>x.id!==n.id);saveData();renderNotes()};d.append(h,tag,p,sm,del);box.append(d)})}
+function renderHistory(){let box=$('historyList');if(!box)return;box.innerHTML='';if(!data.history.length){box.innerHTML='<div class="empty">تاریخچه‌ای ثبت نشده است.</div>';return}data.history.forEach(h=>{let d=document.createElement('div');d.className='listitem qitem';d.textContent=`${h.date} — ${h.type}: ${h.detail}`;box.append(d)})}
+function clearHistory(){if(confirm('تاریخچه پاک شود؟')){data.history=[];saveData();renderHistory()}}
+function refreshStats(){$('statNotes').textContent=fa(data.notes.length);$('statPlans').textContent=fa(data.plans.length);$('statQuizzes').textContent=fa(data.quizzes.length);$('statHistory').textContent=fa(data.history.length)}
+function applySettings(){
+ const s=data.settings||{};document.body.classList.toggle('light-mode',s.theme==='light');
+ document.body.classList.toggle('accent-blue',s.accent==='blue');document.body.classList.toggle('accent-purple',s.accent==='purple');document.body.classList.toggle('accent-orange',s.accent==='orange');
+ document.body.classList.toggle('large-text',s.fontScale==='18');document.body.classList.toggle('xlarge-text',s.fontScale==='20');
+}
+function saveSettings(){
+ data.settings.name=$('studentName').value.trim();data.settings.grade=$('defaultGrade').value;
+ data.settings.theme=$('themeMode').value;data.settings.fontScale=$('fontScale').value;data.settings.accent=$('accentChoice').value;
+ data.settings.examMinutes=$('defaultExamMinutes').value;data.settings.passMark=$('passMark').value;
+ data.settings.shuffle=$('settingShuffle').checked;data.settings.explain=$('settingExplain').checked;data.settings.sound=$('settingSound').checked;data.settings.confirm=$('settingConfirm').checked;
+ saveData();applySettings();alert('تنظیمات ذخیره شد.');
+}
+function renderReports(){
+ const reports=data.reports||[],academyAttempts=(data.academy?.attempts||[]).filter(a=>a.kind==='quiz'&&Number.isFinite(Number(a.finalPercent??a.percent))),list=$('reportList'),analysis=$('subjectAnalysis');if(!list)return;
+ let validReports=reports.filter(r=>r&&Number.isFinite(Number(r.percent)));let academyAsReports=academyAttempts.map(a=>({sub:a.subject,grade:a.grade,percent:Number(a.finalPercent??a.percent),correct:a.right,total:a.total,wrong:Math.max(0,(a.total||0)-(a.right||0)),blank:0,pass:Number(a.finalPercent??a.percent)>=Number(data.settings.passMark||70),date:new Date(a.date).toLocaleString('fa-IR'),source:'آکادمی'}));validReports=[...validReports,...academyAsReports].sort((a,b)=>String(b.date).localeCompare(String(a.date)));let avg=validReports.length?Math.round(validReports.reduce((a,r)=>a+Number(r.percent),0)/validReports.length):0,best=validReports.length?Math.max(...validReports.map(r=>Number(r.percent))):0;
+ $('repCount').textContent=fa(reports.length);$('repAverage').textContent=fa(avg)+'٪';$('repBest').textContent=fa(best)+'٪';$('repLast').textContent=validReports.length?fa(validReports[0].percent)+'٪':'—';
+ list.innerHTML='';
+ if(!validReports.length)list.innerHTML='<div class="empty">هنوز آزمون تصحیح‌شده‌ای وجود ندارد.</div>';
+ validReports.forEach(r=>{let row=document.createElement('div');row.className='report-row';let a=document.createElement('div');a.innerHTML=`<strong>${escapeHtml(r.sub)}</strong><div class="small">پایه ${fa(r.grade)} · ${escapeHtml(r.date)}</div>`;
+ let b=document.createElement('div');b.innerHTML=`<strong>${fa(r.percent)}٪</strong><div class="small">${fa(r.correct)} از ${fa(r.total)} درست</div>`;
+ let c=document.createElement('div');c.innerHTML=`<span class="tag">${r.pass?'قبول':'نیاز به تلاش'}</span> <span class="small">${fa(r.wrong)} غلط · ${fa(r.blank)} سفید${r.source?' · '+r.source:''}</span>`;
+ row.append(a,b,c);list.append(row);
+  if(Array.isArray(r.answers)&&r.answers.length){const detail=document.createElement('details');detail.className='qitem';const summary=document.createElement('summary');summary.textContent='مشاهده پاسخ‌های این آزمون';detail.append(summary);r.answers.forEach((ans,i)=>{const item=document.createElement('div');item.className='small';item.style.padding='7px 0';item.textContent=`${fa(i+1)}. ${ans.question||'پرسش'} | پاسخ شما: ${ans.chosenText||'بی‌پاسخ'} | پاسخ صحیح: ${ans.correctText||'—'} | ${ans.ok?'درست':'نیاز به مرور'}${ans.explanation?' · '+ans.explanation:''}`;detail.append(item)});list.append(detail)}
+ });
+ const groups={};validReports.forEach(r=>{let g=groups[r.sub]||(groups[r.sub]={sum:0,n:0,best:0});g.sum+=r.percent;g.n++;g.best=Math.max(g.best,r.percent)});
+ analysis.innerHTML='';if(!Object.keys(groups).length){analysis.innerHTML='<div class="empty">پس از ثبت نتایج، تحلیل درس‌ها نمایش داده می‌شود.</div>';return}
+ Object.entries(groups).sort((a,b)=>(b[1].sum/b[1].n)-(a[1].sum/a[1].n)).forEach(([name,g])=>{let p=Math.round(g.sum/g.n);let d=document.createElement('div');d.className='qitem';d.innerHTML=`<div style="display:flex;justify-content:space-between"><strong>${escapeHtml(name)}</strong><b>${fa(p)}٪</b></div><div class="progress"><span style="width:${p}%"></span></div><div class="small">${fa(g.n)} آزمون · بهترین نتیجه ${fa(g.best)}٪</div>`;analysis.append(d)});
+}
+function clearReports(){if((data.settings.confirm!==false)&&!confirm('همه کارنامه‌ها پاک شوند؟'))return;data.reports=[];saveData();renderReports()}
+function exportReport(){
+ const rows=[['تاریخ','پایه','درس','تعداد سوال','درست','غلط','بی پاسخ','درصد','وضعیت'],...(data.reports||[]).map(r=>[r.date,r.grade,r.sub,r.total,r.correct,r.wrong,r.blank,r.percent,r.pass?'قبول':'نیاز به مرور'])];
+ const csv='\\ufeff'+rows.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\\n');
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.href=url;a.download='karname-hamrah-houshmand.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hamrah-houshmand-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+function importData(){$('importFile').click()}
+$('importFile').addEventListener('change',async e=>{
+ let f=e.target.files[0];if(!f)return;
+ try{
+  if(f.size>5*1024*1024)throw Error('حجم فایل پشتیبان بیش از ۵ مگابایت است.');
+  let d=JSON.parse(await f.text());if(!d||typeof d!=='object'||Array.isArray(d))throw Error('ساختار فایل معتبر نیست.');
+  const next={...structuredClone(defaultData)};
+  next.learnerProfile=d.learnerProfile&&typeof d.learnerProfile==='object'&&!Array.isArray(d.learnerProfile)?d.learnerProfile:{};
+  for(const k of ['notes','plans','history','quizzes','reports','goals','flashcards','focusSessions','mistakes']){
+   if(d[k]!==undefined&&!Array.isArray(d[k]))throw Error('ساختار بخش '+k+' معتبر نیست.');
+   next[k]=Array.isArray(d[k])?d[k]:[];
+  }
+  if(d.settings!==undefined&&(!d.settings||typeof d.settings!=='object'||Array.isArray(d.settings)))throw Error('تنظیمات فایل معتبر نیست.');
+  next.academy=d.academy&&typeof d.academy==='object'?{lessons:Array.isArray(d.academy.lessons)?d.academy.lessons:[],questions:Array.isArray(d.academy.questions)?d.academy.questions:[],attempts:Array.isArray(d.academy.attempts)?d.academy.attempts:[],mastery:Array.isArray(d.academy.mastery)?d.academy.mastery:[]}:structuredClone(defaultData.academy);
+  next.settings={...defaultData.settings,...(d.settings||{})};
+  if(next.notes.some(x=>!x||typeof x.title!=='string'||typeof x.body!=='string')||next.plans.some(x=>!x||typeof x.title!=='string'||typeof x.date!=='string'))throw Error('اطلاعات یادداشت یا برنامه ناقص است.');
+  data=next;saveData();init();alert('پشتیبان با موفقیت بازیابی شد.');
+ }catch(err){alert('بازیابی انجام نشد: '+(err.message||'فایل پشتیبان معتبر نیست.'));}
+ e.target.value='';
+});
+function resetAll(){if(confirm('همه یادداشت‌ها، برنامه‌ها و تاریخچه این مرورگر پاک شود؟')){localStorage.removeItem(DBKEY);data=structuredClone(defaultData);saveData();renderNotes();renderPlans();renderHistory();alert('برنامه بازنشانی شد.')}}
+function init(){
+ $('studentName').value=data.settings.name||'';$('defaultGrade').value=data.settings.grade||'7';
+ $('themeMode').value=data.settings.theme||'dark';$('fontScale').value=data.settings.fontScale||'16';$('accentChoice').value=data.settings.accent||'mint';
+ $('defaultExamMinutes').value=data.settings.examMinutes||'30';$('passMark').value=data.settings.passMark||'70';
+ $('settingShuffle').checked=data.settings.shuffle!==false;$('settingExplain').checked=data.settings.explain!==false;$('settingSound').checked=!!data.settings.sound;$('settingConfirm').checked=data.settings.confirm!==false;
+ $('advGrade').value=data.settings.grade||'7';$('solveGrade').value=data.settings.grade||'7';setOptions('solveSubject',subjectsFor(data.settings.grade||7));
+ $('quizGrade').value=data.settings.grade||'7';$('quizMinutes').value=data.settings.examMinutes||'30';updateQuizSubjects();
+ applySettings();refreshStats();renderPlans();renderNotes();renderHistory();renderReports();
+}
+
+// ابزارهای تکمیلی: هدف‌گذاری، فلش‌کارت با مرور فاصله‌دار و ثبت زمان مطالعه
+let focusTicker=null,focusRemaining=0,focusTotal=0,focusStarted=0,focusPaused=false,activeFlash=null;
+function populateExtraSubjects(){['focusSubject','goalSubject','flashSubject'].forEach(id=>{if($(id))setOptions(id,subjectsFor(data.settings.grade||7))});if($('flashGrade'))$('flashGrade').value=data.settings.grade||'7'}
+function addGoal(){let title=$('goalTitle').value.trim(),due=$('goalDue').value,steps=Math.max(1,Math.min(100,Number($('goalSteps').value)||1));if(!title||!due)return alert('عنوان و مهلت هدف را وارد کن.');data.goals.unshift({id:Date.now(),title,due,subject:$('goalSubject').value,steps,done:0,created:Date.now()});saveData();log('هدف آموزشی',title);$('goalTitle').value='';renderGoals()}
+function renderGoals(){let box=$('goalList');if(!box)return;box.innerHTML='';if(!data.goals.length){box.innerHTML='<div class="empty">هنوز هدفی ثبت نشده است.</div>';return}data.goals.forEach(g=>{let d=document.createElement('div');d.className='qitem';let h=document.createElement('strong');h.textContent=g.title;let meta=document.createElement('p');meta.className='small';meta.textContent=`${g.subject} · مهلت ${g.due} · ${g.done}/${g.steps} گام`;let bar=document.createElement('div');bar.className='progress';let fill=document.createElement('span');fill.style.width=Math.min(100,100*g.done/g.steps)+'%';bar.append(fill);let actions=document.createElement('div');actions.className='actions';let plus=document.createElement('button');plus.textContent='ثبت یک گام';plus.disabled=g.done>=g.steps;plus.onclick=()=>{g.done=Math.min(g.steps,g.done+1);saveData();renderGoals();if(g.done===g.steps)log('تکمیل هدف',g.title)};let minus=document.createElement('button');minus.textContent='کاهش گام';minus.onclick=()=>{g.done=Math.max(0,g.done-1);saveData();renderGoals()};let del=document.createElement('button');del.className='danger';del.textContent='حذف';del.onclick=()=>{if(confirm('این هدف حذف شود؟')){data.goals=data.goals.filter(x=>x.id!==g.id);saveData();renderGoals()}};actions.append(plus,minus,del);d.append(h,meta,bar,actions);box.append(d)})}
+function addFlashcard(){let front=$('flashFront').value.trim(),back=$('flashBack').value.trim();if(!front||!back)return alert('پرسش و پاسخ هر دو لازم‌اند.');data.flashcards.unshift({id:Date.now(),grade:$('flashGrade').value,subject:$('flashSubject').value,front,back,due:Date.now(),interval:0,reviews:0});saveData();log('فلش‌کارت','افزودن کارت '+front.slice(0,50));$('flashFront').value='';$('flashBack').value='';renderFlashcards()}
+function renderFlashcards(){let box=$('flashList');if(!box)return;box.innerHTML='';let due=data.flashcards.filter(c=>(c.due||0)<=Date.now());let info=document.createElement('div');info.className='notice';info.textContent=`${fa(data.flashcards.length)} کارت ذخیره شده · ${fa(due.length)} کارت آماده مرور`;box.append(info);if(!data.flashcards.length){box.innerHTML+='<div class="empty">هنوز کارتی نساخته‌ای.</div>';return}data.flashcards.forEach(c=>{let d=document.createElement('div');d.className='qitem';let h=document.createElement('strong');h.textContent=c.front;let p=document.createElement('p');p.className='small';p.textContent=`پایه ${c.grade} · ${c.subject} · ${c.reviews||0} بار مرور`;let del=document.createElement('button');del.className='danger';del.textContent='حذف';del.onclick=()=>{data.flashcards=data.flashcards.filter(x=>x.id!==c.id);saveData();renderFlashcards()};d.append(h,p,del);box.append(d)})}
+function startFlashReview(){let c=data.flashcards.filter(x=>(x.due||0)<=Date.now());if(!c.length)return alert('کارت آماده مرور وجود ندارد. کارت جدید بساز یا بعداً دوباره مراجعه کن.');activeFlash=c[0];$('flashReview').style.display='block';$('flashQuestion').textContent=activeFlash.front;$('flashMeta').textContent=activeFlash.subject+' · پایه '+activeFlash.grade;$('flashAnswer').style.display='none';$('flashRating').style.display='none';$('flashAnswer').textContent=activeFlash.back;}
+function revealFlash(){$('flashAnswer').style.display='block';$('flashRating').style.display='flex'}
+function rateFlash(level){if(!activeFlash)return;let days=level===0?1:level===1?3:Math.max(4,(activeFlash.interval||1)*2);activeFlash.interval=days;activeFlash.due=Date.now()+days*86400000;activeFlash.reviews=(activeFlash.reviews||0)+1;log('مرور فلش‌کارت',activeFlash.subject+'؛ '+(level===2?'مسلط':'نیازمند مرور'));activeFlash=null;$('flashReview').style.display='none';renderFlashcards();startFlashReviewIfDue()}
+function startFlashReviewIfDue(){if(data.flashcards.some(c=>(c.due||0)<=Date.now()))startFlashReview()}
+function updateFocusDisplay(){let shown=focusTotal?focusRemaining:Number($('focusMinutes')?.value||25)*60;let m=Math.floor(shown/60),s=shown%60;$('focusDisplay').textContent=fa(m).padStart(2,'۰')+':'+String(s).padStart(2,'0').replace(/[0-9]/g,c=>'۰۱۲۳۴۵۶۷۸۹'[+c]);}
+function startFocus(){if(focusTicker)return;if(!focusRemaining){focusTotal=Number($('focusMinutes').value)*60;focusRemaining=focusTotal;focusStarted=Date.now()}focusPaused=false;$('focusState').textContent='در حال تمرکز';focusTicker=setInterval(()=>{focusRemaining=Math.max(0,focusRemaining-1);updateFocusDisplay();if(!focusRemaining){finishFocus(true)}},1000);}
+function pauseFocus(){if(focusTicker){clearInterval(focusTicker);focusTicker=null;focusPaused=true;$('focusState').textContent='متوقف شده؛ برای ادامه شروع را بزن.'}}
+function finishFocus(auto=false){if(focusTicker)clearInterval(focusTicker);focusTicker=null;let elapsed=focusTotal-focusRemaining;if(elapsed>=60){let session={id:Date.now(),subject:$('focusSubject').value,minutes:Math.round(elapsed/60),date:localDateValue()};data.focusSessions.unshift(session);saveData();log('جلسه مطالعه',session.subject+'؛ '+session.minutes+' دقیقه')}focusRemaining=0;focusTotal=0;updateFocusDisplay();$('focusState').textContent=auto?'آفرین؛ جلسه تمرکز کامل شد.':'جلسه پایان یافت.';renderFocus()}
+function renderFocus(){if(!$('focusLog'))return;let total=data.focusSessions.reduce((n,x)=>n+(+x.minutes||0),0);$('focusSummary').textContent=`تعداد جلسه‌ها: ${fa(data.focusSessions.length)} · مجموع مطالعه ثبت‌شده: ${fa(total)} دقیقه`;let box=$('focusLog');box.innerHTML='';data.focusSessions.slice(0,30).forEach(x=>{let d=document.createElement('div');d.className='qitem';d.textContent=`${x.date} · ${x.subject} · ${fa(x.minutes)} دقیقه`;box.append(d)});updateFocusDisplay()}
+
+init();
+populateExtraSubjects();renderGoals();renderFlashcards();renderFocus();
+/* Functional offline engine upgrade */
+(function(){
+  const $=id=>document.getElementById(id);
+  Object.defineProperty(window,'data',{configurable:true,get:()=>data});
+  const fa=n=>Number(n).toLocaleString('fa-IR');
+  const normalize=s=>String(s||'').replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/٫/g,'.').replace(/،/g,',').replace(/×/g,'*').replace(/[÷]/g,'/').replace(/[−–]/g,'-').replace(/\s+/g,'');
+  function arithmetic(expr){
+    let s=normalize(expr).replace(/,/g,'');
+    if(!s || !/^[0-9+*/().%\-]+$/.test(s)) throw Error('عبارت ریاضی قابل تشخیص نیست. فقط عدد و عملگرهای + − × ÷ و پرانتز را وارد کن.');
+    let i=0;
+    function atom(){if(s[i]==='+'){i++;return atom()}if(s[i]==='-'){i++;return -atom()}if(s[i]==='('){i++;let v=sum();if(s[i++]!==')')throw Error('پرانتز بسته نشده است.');return v}let st=i;while(/[0-9.]/.test(s[i]||''))i++;if(st===i)throw Error('عدد نامعتبر است.');let v=Number(s.slice(st,i));if(!Number.isFinite(v))throw Error('عدد نامعتبر است.');if(s[i]==='%'){i++;v/=100}return v}
+    function mul(){let v=atom();while(s[i]==='*'||s[i]==='/'){let op=s[i++],r=atom();if(op==='/'&&r===0)throw Error('تقسیم بر صفر تعریف نشده است.');v=op==='*'?v*r:v/r}return v}
+    function sum(){let v=mul();while(s[i]==='+'||s[i]==='-'){let op=s[i++],r=mul();v=op==='+'?v+r:v-r}return v}
+    let v=sum();if(i!==s.length)throw Error('بخشی از عبارت قابل پردازش نیست.');return v;
+  }
+  function solveLinear(text){
+    let s=normalize(text).replace(/×/g,'*');
+    let m=s.match(/(?:حل)?([+-]?\d*(?:\.\d+)?)?x([+-]\d+(?:\.\d+)?)?=([+-]?\d+(?:\.\d+)?)/i);
+    if(!m)return null;
+    let a=m[1];a=(!a||a==='+')?1:a==='-'?-1:Number(a);let b=Number(m[2]||0),c=Number(m[3]);if(a===0)return {error:'ضریب x نمی‌تواند صفر باشد.'};let x=(c-b)/a;
+    return {answer:x,steps:[`معادله: ${text}`,`جمله ثابت را به طرف دیگر می‌بریم: ${a}x = ${c-b}`,`دو طرف را بر ${a} تقسیم می‌کنیم.`,`پس x = ${x}`]};
+  }
+  function solveWordProblem(text){
+    const t=normalize(text);
+    let m=t.match(/(\d+(?:\.\d+)?)٪(?:از)?(\d+(?:\.\d+)?)/);
+    if(m){let p=+m[1],n=+m[2],v=n*p/100;return {answer:v,steps:[`${fa(n)} × ${fa(p)} ÷ ۱۰۰`,`پاسخ: ${fa(v)}`]}}
+    m=t.match(/(?:جذر|ریشه(?:دوم)?)(\d+(?:\.\d+)?)/);
+    if(m){let n=+m[1],v=Math.sqrt(n);return {answer:v,steps:[`عددی می‌خواهیم که مربع آن ${n} شود.`,`پاسخ: ${v}`]}}
+    return null;
+  }
+  function fmt(n){return Number.isInteger(n)?String(n):Number(n.toFixed(8)).toString()}
+  window.submitSolve=function(){
+    const q=$('solveText').value.trim(),f=$('solveImage').files[0],sub=$('solveSubject').value,grade=$('solveGrade').value;
+    if(!q&&!f)return alert('متن یا تصویر سؤال را وارد کن.');
+    if(!q&&f){runOCR(f);return}
+    let out=`پایه ${fa(grade)} · ${sub}\n\n`;
+    try{
+      let result=solveLinear(q);
+      if(result){if(result.error)throw Error(result.error);out+='حل معادله مرحله‌به‌مرحله:\n'+result.steps.join('\n')+'\n\n';}
+      else {
+        result=solveWordProblem(q);
+        if(result)out+='حل محاسباتی:\n'+result.steps.join('\n')+'\n\n';
+        else {
+          let candidate=q.replace(/^(حاصل|محاسبه کن|جواب|عبارت)[:：]?/,'').replace(/[؟?=]+$/,'');
+          const val=arithmetic(candidate);
+          out+=`محاسبه عبارت:\n${candidate} = ${fmt(val)}\n\n`;
+          if(!Number.isFinite(val))throw Error('نتیجه معتبر نیست.');
+        }
+      }
+      out+='این حل‌گر آفلاین محاسبات، درصد، جذر و معادله خطی ساده را حل می‌کند؛ سؤال‌های مفهومی و تشریحی پیچیده هنوز به مدل آموزشی نیاز دارند.';
+    }catch(e){out+=`نتوانستم سؤال را به‌صورت خودکار حل کنم.\n${e.message}\n\nراهنما: عبارت ریاضی را بدون متن اضافی بنویس؛ نمونه: (۱۲+۸)÷۴ یا ۳x+۵=۲۰. برای سؤال مفهومی، متن کامل را نگه دار تا بعداً به موتور آموزشی متصل شود.`}
+    $('solveResult').textContent=out;window.log('حل سؤال متنی',q);
+  };
+  async function runOCR(file){
+    const box=$('solveResult');box.textContent='در حال آماده‌سازی موتور تشخیص متن تصویر…';
+    try{
+      if(!window.Tesseract){await new Promise((resolve,reject)=>{let sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=resolve;sc.onerror=()=>reject(Error('کتابخانه OCR از اینترنت بارگذاری نشد.'));document.head.append(sc)})}
+      box.textContent='در حال خواندن نوشته‌های تصویر؛ این مرحله ممکن است کمی طول بکشد…';
+      const worker=await Tesseract.createWorker('fas+eng');
+      const {data:{text}}=await worker.recognize(file);await worker.terminate();
+      if(!text.trim())throw Error('متنی از تصویر تشخیص داده نشد.');
+      $('solveText').value=text.trim();box.textContent='متن استخراج‌شده از تصویر در کادر سؤال قرار گرفت. آن را بررسی و اصلاح کن، سپس دوباره «ارسال برای حل تشریحی» را بزن.\n\n'+text.trim();window.log('استخراج متن تصویر',file.name);
+    }catch(e){box.textContent='تشخیص خودکار تصویر انجام نشد: '+e.message+'\n\nمی‌توانی متن سؤال را دستی در کادر بالا تایپ کنی. OCR فارسی در این نسخه تضمین‌شده نیست.'}
+  }
+  window.sendAdvisor=function(){
+    const msg=$('advMessage').value.trim();if(!msg)return alert('پیام را بنویس.');
+    appendBubble('user',msg);const topic=$('advTopic').value,grade=$('advGrade').value;
+    const plans=(window.data?.plans||[]),notes=(window.data?.notes||[]),today=localDateValue(),todayPlans=plans.filter(p=>p.date===today),pending=todayPlans.filter(p=>!p.done);
+    let reply='';
+    if(/برنامه|امروز|زمان.?بندی/.test(msg)) reply=`برای پایه ${fa(grade)} پیشنهاد می‌کنم امروز حداکثر ۳ هدف اصلی تعیین کنی. در برنامه فعلی ${fa(todayPlans.length)} کار برای امروز ثبت شده و ${fa(pending.length)} مورد هنوز انجام نشده است. از بخش برنامه‌ریز می‌توانی آن‌ها را پیگیری کنی.`;
+    else if(/امتحان|آزمون|امتحانی/.test(msg)) reply='روش پیشنهادی: ۱) ابتدا سرفصل‌ها را فهرست کن. ۲) از هر بخش یک آزمون کوتاه بده. ۳) پاسخ‌های غلط را به شکل سؤال و جواب در یادداشت‌ها ثبت کن. ۴) روز بعد فقط همان موارد دشوار را دوباره مرور کن.';
+    else if(/تمرکز|حواس.?پرت/.test(msg)) reply='یک بازه ۲۰ تا ۲۵ دقیقه‌ای برای یک کار مشخص انتخاب کن. قبل از شروع، کتاب و وسایل لازم را آماده کن؛ اعلان‌های غیرضروری را کنار بگذار و در پایان، یک استراحت کوتاه داشته باش.';
+    else if(/ضعف|قوی|پیشرفت|کارنامه/.test(msg)){let rs=window.data?.reports||[],mine=rs.filter(r=>String(r.grade)===String(grade));if(!mine.length)reply='هنوز کارنامه‌ای برای این پایه ثبت نشده است. یک آزمون بساز و تصحیح کن تا بتوانم بر اساس نتیجه‌ها درس‌های نیازمند مرور را مشخص کنم.';else{let g={};mine.forEach(r=>(g[r.sub]??=[]).push(r.percent));let rank=Object.entries(g).map(([s,a])=>[s,a.reduce((x,y)=>x+y,0)/a.length]).sort((a,b)=>a[1]-b[1]);reply='بر اساس کارنامه‌های ذخیره‌شده:\n'+rank.map(([s,v])=>`${s}: میانگین ${fa(Math.round(v))}٪`).join('\n')+'\n\nاز درسی شروع کن که میانگین پایین‌تری دارد؛ این تحلیل فقط بر پایه آزمون‌های ثبت‌شده است.'}}
+    else if(/یادداشت|خلاصه/.test(msg)) reply=`در دفتر یادداشت ${fa(notes.length)} یادداشت ذخیره شده است. برای مرور مؤثر، هر یادداشت را به چند پرسش کوتاه تبدیل کن و پاسخ را بدون نگاه‌کردن به متن به یاد بیاور.`;
+    else reply=`موضوع انتخاب‌شده: ${topic}\nبرای اینکه راهنمایی کاربردی بدهم، پرسشت را به یک هدف مشخص تبدیل کن؛ مثلاً «برای امتحان ریاضی فردا چطور مرور کنم؟» یا «چطور اشتباه‌های آزمونم را جبران کنم؟»\n\nاین مشاور فعلاً موتور تصمیم‌یار آفلاین است و مدل زبانی آنلاین نیست.`;
+    appendBubble('bot',reply);$('advMessage').value='';window.log('مشاور آفلاین',topic+'؛ '+msg);
+  };
+  window.saveSettings=function(){
+    data.settings.name=$('studentName').value.trim();data.settings.grade=$('defaultGrade').value;data.settings.theme=$('themeMode').value;data.settings.fontScale=$('fontScale').value;data.settings.accent=$('accentChoice').value;data.settings.examMinutes=$('defaultExamMinutes').value;data.settings.passMark=$('passMark').value;data.settings.shuffle=$('settingShuffle').checked;data.settings.explain=$('settingExplain').checked;data.settings.sound=$('settingSound').checked;data.settings.confirm=$('settingConfirm').checked;
+    saveData();applySettings();$('advGrade').value=data.settings.grade;$('solveGrade').value=data.settings.grade;setOptions('solveSubject',subjectsFor(data.settings.grade));$('quizGrade').value=data.settings.grade;$('quizMinutes').value=data.settings.examMinutes;updateQuizSubjects();alert('تنظیمات ذخیره و در بخش‌های مرتبط اعمال شد.');
+  };
+  window.applySettings=function(){const s=data.settings||{};let light=s.theme==='light'||(s.theme==='system'&&matchMedia('(prefers-color-scheme: light)').matches);document.body.classList.toggle('light-mode',light);document.body.classList.toggle('accent-blue',s.accent==='blue');document.body.classList.toggle('accent-purple',s.accent==='purple');document.body.classList.toggle('accent-orange',s.accent==='orange');document.body.classList.toggle('large-text',s.fontScale==='18');document.body.classList.toggle('xlarge-text',s.fontScale==='20');document.body.style.fontSize=['14','16','18','20'].includes(String(s.fontScale))?s.fontScale+'px':'';};
+  window.resetAll=function(){let ask=data.settings.confirm!==false;if(ask&&!confirm('همه یادداشت‌ها، برنامه‌ها، آزمون‌ها و کارنامه‌های این دستگاه پاک شوند؟'))return;localStorage.removeItem(DBKEY);data=structuredClone(defaultData);saveData();renderNotes();renderMistakes();renderPlans();renderHistory();renderReports();refreshStats();alert('اطلاعات محلی پاک شد.');};
+  // Make answer-option shuffling respect the setting and preserve the answer index.
+  const oldGenerate=window.generateQuiz;
+  window.generateQuiz=function(){oldGenerate();if(!currentQuiz||currentQuiz.finished)return;if(data.settings.shuffle!==false){currentQuiz.qs.forEach(q=>{if(q.type==='mcq'){let correct=q.opts[q.ans],mixed=shuffleArray(q.opts);q.opts=mixed;q.ans=mixed.indexOf(correct)}});renderQuiz();}};
+  // Default timer and notification support for tasks when the page is open.
+  if('Notification' in window && Notification.permission==='default') { /* permission is requested only after an explicit user action */ }
+  const originalAddPlan=window.addPlan;
+  window.addPlan=function(){originalAddPlan();schedulePlanAlerts();};
+  function schedulePlanAlerts(){if(!('Notification' in window)||Notification.permission!=='granted')return;let now=Date.now();(data.plans||[]).filter(p=>!p.done).forEach(p=>{let at=new Date(p.date+'T'+p.time).getTime()-5*60*1000;if(at>now&&at-now<7*86400000&&!window.__planAlerts?.has(p.id)){window.__planAlerts=window.__planAlerts||new Set();window.__planAlerts.add(p.id);setTimeout(()=>{if(!p.done&&data.plans.some(x=>x.id===p.id))new Notification('یادآوری برنامه مطالعه',{body:p.title+' · پنج دقیقه دیگر'});},at-now)}})}
+  window.enablePlanNotifications=async function(){if(!('Notification' in window))return alert('مرورگر این دستگاه از اعلان پشتیبانی نمی‌کند.');let p=await Notification.requestPermission();if(p==='granted'){schedulePlanAlerts();alert('اعلان‌ها فعال شدند؛ برای دریافت یادآوری باید برنامه در مرورگر باز باشد.')}else alert('اجازه اعلان داده نشد.');};
+  // Refresh all widgets after initial page load.
+  document.addEventListener('DOMContentLoaded',()=>{});
+  window.addEventListener('storage',e=>{if(e.key===DBKEY){data=loadData();refreshStats();renderNotes();renderPlans();renderHistory();renderReports()}});
+  window.exportReport=window.exportReport;
+  applySettings();schedulePlanAlerts();
+})();
+
+</script>
+<script>
+// آکادمی یادگیری: افزونه مستقل و ذخیره‌شونده برای تمام درس‌های پایه ۱ تا ۹
+(function(){
+ const $=id=>document.getElementById(id), acad=()=>{data.academy=data.academy||{lessons:[],questions:[],attempts:[],mastery:[]};return data.academy};
+ let tick=null,remaining=3600,total=3600,activeTest=[];
+ const subjectsForGrade=g=>subjectsFor(String(g));
+ function fill(id,g){if($(id))setOptions(id,subjectsForGrade(g||data.settings.grade||7));}
+ ['acGrade','acMistGrade'].forEach(id=>fillGrades(id));
+ ['acGrade','acMistGrade'].forEach(id=>$(id).value=data.settings.grade||'7');
+ ['acGrade','acMistGrade'].forEach(id=>$(id).addEventListener('change',()=>{fill(id==='acGrade'?'acSubject':'acMistSubject',$(id).value);if(id==='acGrade')fill('acSessionSubject',$(id).value)}));
+ fill('acSubject');fill('acSessionSubject');fill('acMistSubject');
+ $('acQType').addEventListener('change',()=>$('acOptionsWrap').style.display=$('acQType').value==='mcq'?'block':'none');
+ window.acAddLesson=function(){let grade=$('acGrade').value,subject=$('acSubject').value,topic=$('acTopic').value.trim();if(!topic)return alert('نام فصل یا مبحث را وارد کن.');let a=acad();a.lessons.unshift({id:Date.now(),grade,subject,topic,status:$('acStatus').value,created:new Date().toISOString(),lastStudy:null});saveData();$('acTopic').value='';acShowLessons();acRefresh();log('ثبت مبحث آموزشی',`پایه ${grade} · ${subject} · ${topic}`)};
+ window.acShowLessons=function(){let box=$('acLessons'),a=acad();box.innerHTML='';if(!a.lessons.length){box.textContent='هنوز مبحثی ثبت نشده است.';return}a.lessons.forEach(x=>{let d=document.createElement('div');d.className='qitem';let h=document.createElement('b');h.textContent=`پایه ${x.grade} · ${x.subject} · ${x.topic}`;let st=document.createElement('select');[['new','شروع نشده'],['learning','در حال یادگیری'],['review','نیازمند مرور'],['mastered','مسلط']].forEach(([v,t])=>{let o=document.createElement('option');o.value=v;o.textContent=t;st.append(o)});st.value=x.status;st.onchange=()=>{x.status=st.value;saveData();acRefresh()};let del=document.createElement('button');del.textContent='حذف';del.className='danger';del.onclick=()=>{if(confirm('این مبحث حذف شود؟')){a.lessons=a.lessons.filter(y=>y.id!==x.id);saveData();acShowLessons();acRefresh()}};d.append(h,document.createTextNode(' وضعیت: '),st,del);box.append(d)})};
+ function showTimer(){let m=Math.floor(remaining/60),s=remaining%60;$('acTimer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');$('acTimerBar').style.width=((total-remaining)/total*100)+'%'}
+ window.acStartLesson=function(){if(tick)return;let topic=$('acSessionTopic').value.trim();if(!topic)return alert('عنوان مبحث جلسه را وارد کن.');if(remaining<=0)remaining=total=3600;tick=setInterval(()=>{remaining=Math.max(0,remaining-1);showTimer();if(!remaining)acFinishLesson(true)},1000);$('acSessionSteps').classList.add('notice')};
+ window.acPauseLesson=function(){if(tick){clearInterval(tick);tick=null}};
+ window.acFinishLesson=function(auto=false){if(tick)clearInterval(tick);tick=null;let elapsed=total-remaining;if(elapsed>0){let sub=$('acSessionSubject').value,topic=$('acSessionTopic').value.trim(),note=$('acSessionNote').value.trim();let a=acad();a.attempts.unshift({id:Date.now(),kind:'study',grade:$('acGrade').value,subject:sub,topic,minutes:Math.round(elapsed/60),note,date:new Date().toISOString()});saveData();log('جلسه یادگیری',`${sub} · ${topic} · ${Math.round(elapsed/60)} دقیقه`)}remaining=total=3600;showTimer();alert(auto?'جلسه ۶۰ دقیقه‌ای تمام شد و ثبت شد.':'جلسه ثبت شد.');acRefresh()};
+ window.acAddQuestion=function(){
+  let type=$('acQType').value,text=$('acQText').value.trim(),answer=$('acAnswer').value.trim(),topic=$('acQTopic').value.trim(),points=Number($('acPoints').value||1);
+  if(!text||!answer||!topic)return alert('صورت سؤال، مبحث دقیق و پاسخ/کلید تصحیح را وارد کن.');
+  if(!Number.isFinite(points)||points<=0||points>100)return alert('بارم باید عددی بزرگ‌تر از صفر و حداکثر ۱۰۰ باشد.');
+  let opts=$('acOptions').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  if(type==='mcq'&&(opts.length<2||!/^([1-4])$/.test(answer)||+answer>opts.length))return alert('برای چهارگزینه‌ای حداقل دو گزینه و شماره پاسخ معتبر از ۱ تا تعداد گزینه‌ها وارد کن.');
+  if(type==='truefalse'&&!['درست','نادرست'].includes(answer))return alert('پاسخ درست/نادرست باید دقیقاً «درست» یا «نادرست» باشد.');
+  if(type!=='mcq'&&type!=='truefalse')opts=[];
+  let a=acad();a.questions.unshift({id:Date.now()+Math.random(),grade:$('acGrade').value,subject:$('acSubject').value,topic,type,level:$('acQLevel').value,text,opts,answer,points,explanation:$('acExplanation').value.trim(),created:new Date().toISOString()});
+  saveData();$('acQText').value='';$('acOptions').value='';$('acAnswer').value='';$('acExplanation').value='';$('acQTopic').value='';$('acPoints').value='1';acRenderQuestions();acRefresh();log('افزودن بانک سؤال',`${a.questions[0].subject} · ${type} · ${topic}`)
+ };
+ window.acRenderQuestions=function(){let box=$('acQuestionList'),a=acad();box.innerHTML='';if(!a.questions.length){box.textContent='بانک شخصی هنوز خالی است.';return}a.questions.slice(0,50).forEach(q=>{let d=document.createElement('div');d.className='qitem';let b=document.createElement('b');b.textContent=`پایه ${q.grade} · ${q.subject} · ${q.type}`;let p=document.createElement('p');p.textContent=q.text;let del=document.createElement('button');del.textContent='حذف';del.className='danger';del.onclick=()=>{a.questions=a.questions.filter(x=>x.id!==q.id);saveData();acRenderQuestions();acRefresh()};d.append(b,p,del);box.append(d)})};
+ let acTestTimer=null,acTestSeconds=0,acActiveAttempt=false;
+ window.acStartTest=function(){
+  if(acActiveAttempt)return alert('ابتدا آزمون فعلی را تصحیح کن.');
+  let pool=acad().questions.filter(q=>String(q.grade)===$('acGrade').value&&q.subject===$('acSubject').value);
+  if(!pool.length)return alert('برای این پایه و درس هنوز سؤال ثبت نشده است.');
+  const requested=+$('acTestCount').value,count=requested===0?pool.length:Math.min(requested,pool.length);
+  activeTest=shuffleArray(pool).slice(0,count);acActiveAttempt=true;
+  let box=$('acTest');box.style.display='block';box.innerHTML='';
+  let title=document.createElement('h3');title.textContent=`آزمون ${$('acSubject').value} پایه ${$('acGrade').value} · ${count} سؤال`;box.append(title);
+  activeTest.forEach((q,i)=>{let d=document.createElement('div');d.className='qitem';let p=document.createElement('p');p.textContent=(i+1)+') '+q.text;d.append(p);let meta=document.createElement('div');meta.className='small';meta.textContent=`مبحث: ${q.topic} · سطح: ${q.level} · بارم: ${q.points||1}`;d.append(meta);
+   if(q.type==='mcq'){q.opts.forEach((o,j)=>{let l=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name='acans'+i;r.value=String(j+1);l.append(r,document.createTextNode(o));d.append(l)})}
+   else if(q.type==='truefalse'){['درست','نادرست'].forEach(o=>{let l=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name='acans'+i;r.value=o;l.append(r,document.createTextNode(o));d.append(l)})}
+   else {let t=document.createElement('textarea');t.id='acans'+i;t.placeholder='پاسخ خود را بنویس...';d.append(t)}
+   box.append(d)
+  });
+  const minutes=+$('acTestMinutes').value;
+  if(acTestTimer)clearInterval(acTestTimer);
+  if(minutes>0){acTestSeconds=minutes*60;let clock=document.createElement('div');clock.id='acTestClock';clock.className='notice warning';box.prepend(clock);const paint=()=>{clock.textContent=`زمان باقی‌مانده: ${Math.floor(acTestSeconds/60)}:${String(acTestSeconds%60).padStart(2,'0')}`};paint();acTestTimer=setInterval(()=>{acTestSeconds--;paint();if(acTestSeconds<=0){clearInterval(acTestTimer);acTestTimer=null;acGradeTest(true)}},1000)}
+  let btn=document.createElement('button');btn.className='primary';btn.textContent='ثبت پاسخ‌ها و تصحیح';btn.onclick=()=>acGradeTest(false);box.append(btn);box.scrollIntoView({behavior:'smooth'})
+ };
+ function acGradeTest(auto=false){
+  if(!acActiveAttempt)return;if(acTestTimer){clearInterval(acTestTimer);acTestTimer=null}
+  let right=0,earned=0,totalPoints=0,manual=0,results=[];
+  activeTest.forEach((q,i)=>{
+   let val=q.type==='mcq'?document.querySelector('input[name="acans'+i+'"]:checked')?.value:q.type==='truefalse'?document.querySelector('input[name="acans'+i+'"]:checked')?.value:($('acans'+i)?.value||'').trim();
+   const pts=Number(q.points||1);totalPoints+=pts;let ok=null,score=0;
+   if(q.type==='mcq')ok=String(val||'')===String(q.answer);
+   else if(q.type==='truefalse')ok=String(val||'')===String(q.answer);
+   else if(q.type==='short'){
+    const norm=x=>String(x||'').trim().toLowerCase().replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\u064b-\u065f\u0640]/g,'').replace(/[\s.,،؛!?؟]/g,'');
+    ok=!!val&&norm(val)===norm(q.answer);
+   }
+   if(ok===true){right++;score=pts}else if(q.type==='essay'||(q.type==='short'&&ok===null)){manual++;}
+   earned+=score;results.push({question:q,answer:val||'',correct:ok,score,manual:manual>0&&ok===null});
+  });
+  acActiveAttempt=false;const percent=totalPoints?Math.round(earned/totalPoints*100):0;let a=acad();
+  a.attempts.unshift({id:Date.now(),kind:'quiz',grade:$('acGrade').value,subject:$('acSubject').value,total:activeTest.length,right,manual,earned,totalPoints,percent,results,date:new Date().toISOString(),timed:!!auto});
+  results.filter(x=>x.correct===false).forEach(x=>a.mastery.unshift({id:Date.now()+Math.random(),grade:x.question.grade,subject:x.question.subject,topic:x.question.topic,question:x.question.text,reason:'پاسخ نادرست در آزمون آکادمی',date:new Date().toISOString(),resolved:false}));
+  saveData();let box=$('acTest'),report=document.createElement('div');report.className='notice';report.textContent=`نمره خودکار: ${earned} از ${totalPoints} · ${percent}٪ · ${right} پاسخ کاملاً درست. ${manual?manual+' پاسخ تشریحی/کوتاه نیازمند بررسی دستی است؛ نمره آن‌ها فعلاً صفرِ قطعی محسوب نشده و در درصد خودکار لحاظ نشده‌اند.':''}${auto?' · پایان خودکار به علت اتمام زمان.':''}`;box.append(report);
+  results.forEach((x,i)=>{if(x.question.type==='essay'||(x.question.type==='short'&&x.correct===false)){let d=document.createElement('div');d.className='qitem';let label=document.createElement('label');label.textContent=`نمره دستی سؤال ${i+1} (از ${x.question.points||1})`;let inp=document.createElement('input');inp.type='number';inp.min='0';inp.max=String(x.question.points||1);inp.step='0.25';inp.value='0';inp.id='acManualScore'+i;d.append(label,inp);let note=document.createElement('p');note.className='small';note.textContent='معیار تصحیح: '+(x.question.explanation||x.question.answer);d.append(note);box.append(d)}});
+  if(manual){let apply=document.createElement('button');apply.className='primary';apply.textContent='ثبت نمره‌های دستی';apply.onclick=()=>{let extra=0;results.forEach((x,i)=>{let el=$('acManualScore'+i);if(el){let v=Math.max(0,Math.min(Number(x.question.points||1),Number(el.value||0)));extra+=v;x.manualScore=v}});const attempt=a.attempts[0];attempt.manualEarned=extra;attempt.finalPercent=totalPoints?Math.round((earned+extra)/totalPoints*100):0;attempt.results=results;saveData();let note=document.createElement('div');note.className='notice';note.textContent=`نمره نهایی پس از تصحیح دستی: ${earned+extra} از ${totalPoints} · ${attempt.finalPercent}٪`;box.append(note);apply.disabled=true;apply.textContent='نمره دستی ثبت شد';renderReports()};box.append(apply)}
+  let detail=document.createElement('div');detail.className='result';detail.textContent=results.map((x,i)=>`${i+1}. ${x.correct===true?'درست':x.correct===false?'نادرست':x.answer?'نیازمند بررسی':'بی‌پاسخ'} — پاسخ مورد انتظار: ${x.question.answer}${x.question.explanation?' | معیار/توضیح: '+x.question.explanation:''}`).join('\n');box.append(detail);acRefresh();acRenderAnalysis();log('آزمون بانک شخصی',`${$('acSubject').value} · ${percent} درصد`)
+ }
+ window.acAddMistake=function(){let g=$('acMistGrade').value,sub=$('acMistSubject').value,topic=$('acMistTopic').value.trim(),detail=$('acMistDetail').value.trim();if(!topic||!detail)return alert('مبحث و شرح اشتباه را وارد کن.');let a=acad();a.mastery.unshift({id:Date.now(),grade:g,subject:sub,topic,number:$('acMistNo').value.trim(),reason:$('acMistReason').value,confidence:$('acMistConfidence').value,detail,date:new Date().toISOString(),resolved:false});saveData();$('acMistDetail').value='';acRenderAnalysis();acRefresh();log('تشخیص ضعف درس',`پایه ${g} · ${sub} · ${topic}`)};
+ window.acRenderAnalysis=function(){let box=$('acAnalysis'),items=acad().mastery;box.innerHTML='';if(!items.length){box.textContent='هنوز خطایی ثبت نشده است. بعد از ثبت خطا یا آزمون، تحلیل نمایش داده می‌شود.';return}let groups={};items.filter(x=>!x.resolved).forEach(x=>{let k=`پایه ${x.grade} · ${x.subject} · ${x.topic}`;(groups[k]??=[]).push(x)});Object.entries(groups).sort((a,b)=>b[1].length-a[1].length).forEach(([k,v])=>{let d=document.createElement('div');d.className='qitem';let h=document.createElement('b');h.className='mastery-low';h.textContent=k+' — '+v.length+' مورد نیازمند کار';let p=document.createElement('p');p.textContent=v.map(x=>`${x.number?'سؤال '+x.number+'؛ ':''}${x.reason||'خطای آزمون'}${x.detail?'؛ '+x.detail:''}`).join('\n');let btn=document.createElement('button');btn.textContent='افزودن مرور به برنامه';btn.onclick=()=>{let due=new Date(Date.now()+86400000).toISOString().slice(0,10);data.plans.push({id:Date.now()+Math.random(),title:`مرور جبرانی: ${k}`,date:due,time:'18:00',duration:30,desc:'مرور خطاها، یادگیری پیش‌نیاز و حل ۳ تمرین مشابه',done:false});saveData();renderPlans();alert('جلسه مرور جبرانی برای فردا به برنامه اضافه شد.')};let resolve=document.createElement('button');resolve.textContent='علامت‌گذاری به‌عنوان رفع‌شده';resolve.onclick=()=>{v.forEach(x=>acResolveMistake(x.id))};d.append(h,p,btn,resolve);box.append(d)});if(!Object.keys(groups).length)box.textContent='همه موارد ثبت‌شده به‌عنوان اصلاح‌شده علامت خورده‌اند.'};
+ window.acResolveMistake=function(id){let x=acad().mastery.find(m=>String(m.id)===String(id));if(!x)return;x.resolved=true;x.resolvedAt=new Date().toISOString();saveData();acRenderAnalysis();acRefresh();};
+ window.acExportBank=function(){let payload={format:'hamrah-question-bank',version:1,exportedAt:new Date().toISOString(),questions:acad().questions};let blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='بانک-سؤال-همراه-هوشمند.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+ window.acImportBank=function(event){let file=event.target.files?.[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let obj=JSON.parse(r.result),items=Array.isArray(obj)?obj:obj.questions;if(!Array.isArray(items))throw Error('ساختار فایل معتبر نیست');let valid=items.filter(q=>q&&q.text&&q.answer&&q.subject&&q.grade&&q.topic&&['mcq','truefalse','short','essay'].includes(q.type));if(!valid.length)throw Error('هیچ سؤال معتبر و کاملی پیدا نشد');let existing=new Set(acad().questions.map(q=>String(q.id)));let added=valid.filter(q=>!existing.has(String(q.id))).map(q=>({...q,id:q.id||Date.now()+Math.random(),points:Number(q.points||1)}));acad().questions.push(...added);saveData();acRenderQuestions();acRefresh();alert(`${added.length} سؤال وارد شد. ${valid.length-added.length} مورد تکراری یا قبلاً واردشده بود.`)}catch(e){alert('ورود ناموفق: '+e.message)}finally{event.target.value=''}};r.readAsText(file)};
+ window.acMakeRevisionPlan=function(){let items=acad().mastery.filter(x=>!x.resolved);if(!items.length)return alert('مورد حل‌نشده‌ای برای برنامه مرور وجود ندارد.');let day=1;items.slice(0,14).forEach(x=>{let d=new Date(Date.now()+day*86400000),date=d.toISOString().slice(0,10);data.plans.push({id:Date.now()+Math.random(),title:`مرور ${x.subject}: ${x.topic}`,date,time:'18:00',duration:25,desc:`پایه ${x.grade} · ${x.reason||'رفع اشکال'} · ${x.detail||''}`,done:false});day++});saveData();renderPlans();log('برنامه مرور جبرانی',`${items.length} مبحث`);alert('جلسه‌های مرور برای موارد ثبت‌شده ساخته شد.')};
+ window.acExportCsv=function(){let rows=[['پایه','درس','مبحث','علت','شرح','تاریخ'],...acad().mastery.map(x=>[x.grade,x.subject,x.topic,x.reason||'',x.detail||'',x.date])];let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='گزارش-ضعف-های-درسی.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+ function acRefresh(){let a=acad();$('acLessonCount').textContent=fa(a.lessons.length);$('acQuestionCount').textContent=fa(a.questions.length);$('acAttemptCount').textContent=fa(a.attempts.filter(x=>x.kind==='quiz').length);$('acWeakCount').textContent=fa(a.mastery.filter(x=>!x.resolved).length);let box=$('acOverview');box.textContent=`مباحث ثبت‌شده: ${a.lessons.length}\nسؤال‌های بانک شخصی: ${a.questions.length}\nجلسه‌های مطالعه و آزمون: ${a.attempts.length}\nخطاهای نیازمند مرور: ${a.mastery.filter(x=>!x.resolved).length}\n\nبرای گزارش دقیق‌تر، پایه، درس، مبحث و شماره سؤال را هنگام ثبت خطا وارد کن.`}
+ document.querySelectorAll('.navbtn').forEach(b=>{if(b.dataset.page==='academy')b.addEventListener('click',()=>{acShowLessons();acRenderQuestions();acRenderAnalysis();acRefresh()})});
+ acShowLessons();acRenderQuestions();acRenderAnalysis();acRefresh();showTimer();
+})();
+</script>
+</body></html>
