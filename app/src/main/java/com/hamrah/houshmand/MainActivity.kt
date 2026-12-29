@@ -9,6 +9,7 @@ import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Toast
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
@@ -41,7 +42,11 @@ class MainActivity : Activity() {
                 val uri = request?.url ?: return false
                 if (uri.scheme == "file" && uri.path == "/android_asset/index.html") return false
                 if (uri.scheme == "http" || uri.scheme == "https") {
-                    startActivity(Intent(Intent.ACTION_VIEW, uri))
+                    try {
+                        startActivity(Intent(Intent.ACTION_VIEW, uri))
+                    } catch (_: Exception) {
+                        Toast.makeText(this@MainActivity, "برنامه‌ای برای بازکردن این پیوند پیدا نشد.", Toast.LENGTH_SHORT).show()
+                    }
                     return true
                 }
                 return uri.scheme != "about"
@@ -85,7 +90,17 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Android")
     override fun onBackPressed() {
-        if (::webView.isInitialized && webView.canGoBack()) webView.goBack() else super.onBackPressed()
+        if (!::webView.isInitialized) {
+            super.onBackPressed()
+            return
+        }
+        webView.evaluateJavascript(
+            "(function(){var p=document.querySelector('.page.active');if(p&&p.id!=='home'){showPage('home');return true;}return false;})()"
+        ) { handled ->
+            if (handled != "true") {
+                if (webView.canGoBack()) webView.goBack() else super.onBackPressed()
+            }
+        }
     }
 
     @Deprecated("Deprecated in Android")
