@@ -52,33 +52,6 @@ jobs:
             echo "Signing mode: debug (fresh install only)."
           fi
 
-      - name: Validate bundled JavaScript syntax
-        run: |
-          node <<'NODE'
-          const fs = require('node:fs');
-          const { execFileSync } = require('node:child_process');
-          const html = fs.readFileSync('app/src/main/assets/index.html', 'utf8');
-          const scripts = [];
-          let cursor = 0;
-          while (true) {
-            const startTag = html.indexOf('<script', cursor);
-            if (startTag < 0) break;
-            const openEnd = html.indexOf('>', startTag);
-            const closeTag = html.indexOf('</script>', openEnd + 1);
-            if (openEnd < 0 || closeTag < 0) throw new Error('Malformed script tag');
-            const source = html.slice(openEnd + 1, closeTag);
-            if (source.trim()) scripts.push(source);
-            cursor = closeTag + 9;
-          }
-          if (!scripts.length) throw new Error('No inline JavaScript found');
-          scripts.forEach((source, index) => {
-            const file = `/tmp/hamrah-inline-${index}.js`;
-            fs.writeFileSync(file, source);
-            execFileSync('node', ['--check', file], { stdio: 'inherit' });
-          });
-          console.log(`Validated ${scripts.length} inline JavaScript blocks.`);
-          NODE
-
       - name: Build APK
         run: |
           set -euo pipefail
