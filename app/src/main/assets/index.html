@@ -892,6 +892,38 @@ populateExtraSubjects();renderGoals();renderFlashcards();renderFocus();
  acShowLessons();acRenderQuestions();acRenderAnalysis();acRefresh();showTimer();
 })();
 
+
+/* Remote advisor: use the configured HTTPS tutor API; preserve offline fallback. */
+(function(){
+ const previousSendAdvisor=window.sendAdvisor;
+ window.sendAdvisor=async function(){
+  const message=(document.getElementById('advMessage')?.value||'').trim();
+  const base=String(localStorage.getItem('hamrah_api_base_url')||'').trim().replace(/\\/$/,'');
+  if(!message)return alert('پیام را بنویس.');
+  if(!base)return previousSendAdvisor();
+  const box=document.getElementById('chatLog');
+  appendBubble('user',message);
+  document.getElementById('advMessage').value='';
+  const pending=document.createElement('div');pending.className='bubble bot';pending.textContent='در حال بررسی پرسش و آماده‌سازی راهنمایی…';box.append(pending);box.scrollTop=box.scrollHeight;
+  try{
+   const response=await fetch(base+'/v1/tutor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    grade:Number(document.getElementById('advGrade').value),
+    subject:document.getElementById('advTopic').value,
+    question:message,mode:'teach',difficulty:'ترکیبی'
+   })});
+   const payload=await response.json();
+   if(!response.ok)throw new Error(payload.detail||('HTTP '+response.status));
+   pending.textContent=String(payload.answer||'پاسخی دریافت نشد.');
+   log('مشاوره هوشمند آنلاین',document.getElementById('advTopic').value+'؛ '+message);
+  }catch(error){
+   pending.remove();
+   document.getElementById('advMessage').value=message;
+   appendBubble('bot','اتصال به سرور برقرار نشد؛ پاسخ آفلاین نمایش داده می‌شود.');
+   previousSendAdvisor();
+  }
+ };
+})();
+
 /* Secure remote API bridge. The OpenAI secret stays on the backend. */
 (function(){
  const KEY='hamrah_api_base_url';
