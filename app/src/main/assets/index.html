@@ -427,7 +427,7 @@ function adaptiveDifficulty(grade,subject){
  return 'متوسط';
 }
 function adaptiveQuestionPool(grade,subject){
- const base=bankFor(subject).map((q,i)=>({...q,_source:'نمونه داخلی',_index:i}));
+ const base=bankFor(subject).map((q,i)=>{const row=[...q];row[5]={...(row[5]&&typeof row[5]==='object'?row[5]:{}),_source:'نمونه داخلی',_index:i};return row;});
  return subject==='ریاضی'?base.concat(adaptiveMathBank(grade)):base;
 }
 
