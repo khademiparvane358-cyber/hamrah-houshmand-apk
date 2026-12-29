@@ -30,6 +30,7 @@ class NativeStorage(context: Context, private val activity: Activity) : SQLiteOp
     private var pendingFileName = "export.txt"
     private var pendingMimeType = "text/plain"
     private var pendingContents: String? = null
+    private val reminderPrefs = context.applicationContext.getSharedPreferences("plan_reminders", Context.MODE_PRIVATE)
 
     companion object {
         private const val DATABASE_NAME = "hamrah_houshmand.db"
@@ -148,6 +149,9 @@ class NativeStorage(context: Context, private val activity: Activity) : SQLiteOp
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pending)
+            val ids = reminderPrefs.getStringSet("ids", emptySet())?.toMutableSet() ?: mutableSetOf()
+            ids.add(id)
+            reminderPrefs.edit().putStringSet("ids", ids).apply()
             true
         } catch (_: Exception) {
             false
@@ -168,7 +172,29 @@ class NativeStorage(context: Context, private val activity: Activity) : SQLiteOp
                 (activity.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(pending)
                 pending.cancel()
             }
+            val ids = reminderPrefs.getStringSet("ids", emptySet())?.toMutableSet() ?: mutableSetOf()
+            ids.remove(id)
+            reminderPrefs.edit().putStringSet("ids", ids).apply()
         } catch (_: Exception) { }
+    }
+
+    @JavascriptInterface
+    fun cancelAllReminders() {
+        val ids = reminderPrefs.getStringSet("ids", emptySet())?.toSet() ?: emptySet()
+        ids.forEach { id ->
+            try {
+                val requestId = id.hashCode()
+                val pending = PendingIntent.getBroadcast(
+                    activity, requestId, Intent(activity, PlanReminderReceiver::class.java),
+                    PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+                )
+                if (pending != null) {
+                    (activity.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(pending)
+                    pending.cancel()
+                }
+            } catch (_: Exception) { }
+        }
+        reminderPrefs.edit().remove("ids").apply()
     }
 
     @JavascriptInterface
