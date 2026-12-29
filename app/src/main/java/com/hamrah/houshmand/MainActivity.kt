@@ -98,7 +98,7 @@ class MainActivity : Activity() {
             "(function(){var p=document.querySelector('.page.active');if(p&&p.id!=='home'){showPage('home');return true;}return false;})()"
         ) { handled ->
             if (handled != "true") {
-                if (webView.canGoBack()) webView.goBack() else super.onBackPressed()
+                if (webView.canGoBack()) webView.goBack() else finish()
             }
         }
     }
