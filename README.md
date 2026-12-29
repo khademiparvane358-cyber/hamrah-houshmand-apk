@@ -1,46 +1,43 @@
-# Hamrah Houshmand — Development version 1.5.0
+# همراه هوشمند — نسخه توسعه ۱.۶.۰
 
-A Persian-language learning app for grades 1–9. The primary UI and offline learning logic live in `app/src/main/assets/index.html`; the Android WebView shell is implemented in Kotlin.
+برنامه آموزشی فارسی برای پایه‌های ۱ تا ۹. رابط و منطق اصلی در app/src/main/assets/index.html و پوسته اندروید در Kotlin قرار دارد.
 
-## Implemented features
-- Dashboard and local activity statistics.
-- Grade and subject selectors for grades 1–9.
-- Algorithmic weekly planner with available days, study time, homework allowance, study blocks and breaks.
-- Higher scheduling priority for weak subjects and unresolved mistakes, while retaining rotation across other subjects.
-- Manual plans with search, filters, edit, delete and reopen actions.
-- Session review with actual minutes and self-rated understanding; automatic remedial review sessions.
-- Native Android study reminders, subject to notification permission.
-- Mistake tracking connected to planning and review.
-- Personal academy for topics and user-maintained question banks.
-- Practice quiz generation from the limited sample bank and personal bank, including short-answer questions.
-- Academy tests, timers, automatic objective grading and manual scoring for written answers.
-- JSON import/export for personal question banks.
-- Reports combining quiz-builder and academy results, with CSV export.
-- Limited offline solver for arithmetic expressions, percentages, square roots and simple linear equations.
-- Experimental Persian/English OCR text extraction. Internet is required to load OCR resources; extracted text must be reviewed.
-- Rule-based offline study advisor, language exercises, spaced-repetition flashcards, focus timer, goals, notes and history.
-- Local JSON backup and restore.
-- Persistent local SQLite storage in the Android app.
-- Native Android file picker for imports and exports.
-- Android Back navigation returns from app pages to the dashboard.
-- GitHub Actions validates inline JavaScript syntax before building the APK.
+## قابلیت‌های موجود
+- داشبورد و آمار فعالیت‌های محلی.
+- پرونده آموزشی دانش‌آموز: نام نمایشی، پایه، مدرسه، سال تحصیلی، هدف و ترجیح زمانی مطالعه.
+- گزارش پیشرفت پرونده از آزمون‌ها، زمان مطالعه، فلش‌کارت و هدف‌ها.
+- برنامه‌ریز هفتگی با روزهای در دسترس، زمان مطالعه، تکالیف، بلوک‌های مطالعه و استراحت.
+- اولویت‌دهی برنامه به درس‌های ضعیف و خطاهای حل‌نشده.
+- ثبت جلسه مطالعه، خودارزیابی تسلط و ایجاد مرور پیگیری.
+- یادآوری بومی اندروید با اجازه اعلان.
+- ثبت خطاها و پیوند آن‌ها با برنامه مرور.
+- بانک سؤال شخصی و مدیریت مبحث‌های آکادمی.
+- آزمون‌ساز از بانک نمونه محدود و بانک شخصی؛ آزمون زمان‌دار.
+- تصحیح خودکار سؤال‌های عینی و نمره‌دهی دستی پاسخ‌های تشریحی در آکادمی.
+- مربی پس از آزمون: جمع‌بندی پاسخ‌ها، ساخت برنامه جبرانی سه‌روزه و تبدیل خطاها به فلش‌کارت.
+- کارنامه، تحلیل درس‌ها و خروجی CSV.
+- فلش‌کارت با مرور فاصله‌دار، تایمر تمرکز، هدف‌ها، یادداشت‌ها و تاریخچه.
+- پشتیبان‌گیری و بازیابی JSON.
+- ذخیره‌سازی پایدار SQLite در اپ اندروید.
+- انتخاب فایل بومی اندروید برای ورود و خروجی.
+- بررسی نحوی JavaScriptهای داخل HTML در CI.
 
-## Current limitations
-1. OpenAI API is not connected. Free-form AI tutoring and model-based advising are not active. A future integration must use a secure backend; never embed an API key in the HTML or APK.
-2. The built-in question bank is limited and sample-only. A complete, verified, official textbook-aligned bank for all grades and chapters is not included.
-3. Full lesson content for every subject and chapter is not included; the academy currently provides tools to organize and track learning.
-4. OCR extracts text only. AI-based conceptual solving of arbitrary images is not active, and OCR quality depends on image clarity.
-5. Android reminders require user permission and may be delayed by device power-management policies. Cloud sync and automatic reminder restoration after device reboot are not implemented.
-6. Learner data is stored locally. Use the JSON backup to transfer it; clearing app data can remove local records.
-7. The app has not yet undergone full physical-device testing across all workflows or usability testing with students.
+## محدودیت‌های مهم
+1. پرونده آموزشی فعلی محلی است؛ ثبت‌نام، ورود با رمز، بازیابی حساب و همگام‌سازی ابری هنوز پیاده‌سازی نشده‌اند.
+2. بانک سؤال داخلی محدود و نمونه‌ای است؛ بانک رسمی، جامع و بازبینی‌شده همه پایه‌ها و فصل‌ها موجود نیست.
+3. متن کامل درس‌ها و فصل‌های همه کتاب‌ها ارائه نشده؛ آکادمی ابزار سازمان‌دهی و پیگیری یادگیری است.
+4. OCR آزمایشی فقط متن استخراج می‌کند؛ حل مفهومی تصویر توسط مدل هنوز فعال نیست.
+5. API مدل زبانی به سرور عمومی deploy نشده و تا زمان استقرار امن سرور و تنظیم کلید، مشاور آنلاین فعال نیست.
+6. یادآورها نیازمند مجوز کاربرند و ممکن است به‌دلیل مدیریت باتری اندروید با تأخیر اجرا شوند.
+7. اطلاعات روی همین دستگاه ذخیره می‌شود؛ پاک‌کردن داده برنامه می‌تواند اطلاعات محلی را حذف کند. از پشتیبان JSON استفاده کنید.
+8. نسخه هنوز به آزمون کامل روی طیف دستگاه‌های واقعی و بررسی کاربردپذیری نیاز دارد.
 
-## Build the debug APK
-The **Build Android APK** GitHub Actions workflow runs on pushes to `main`. It checks inline JavaScript syntax and then runs `assembleDebug`. After a successful run, download the `hamrah-houshmand-debug-apk` artifact from that run. This is a debug build; public release requires a separately signed release build and security review.
+## ساخت APK
+Workflow با نام Build Android APK روی push به شاخه main اجرا می‌شود. ابتدا تست‌های backend و بررسی نحوی JavaScript انجام می‌شوند و سپس APK ساخته و امضای آن بررسی می‌شود. در نبود secrets امضای انتشار، خروجی Debug و مناسب نصب تازه است؛ به‌روزرسانی روی نسخه‌ای با امضای متفاوت تضمین نمی‌شود.
 
-## Main files
-- `app/src/main/assets/index.html` — UI and learning logic.
-- `app/src/main/java/com/hamrah/houshmand/MainActivity.kt` — Android WebView shell.
-- `app/src/main/java/com/hamrah/houshmand/NativeStorage.kt` — SQLite, file export and reminder scheduling.
-- `app/src/main/java/com/hamrah/houshmand/PlanReminderReceiver.kt` — native study reminder notifications.
-- `app/src/main/AndroidManifest.xml` — Android permissions and components.
-- `.github/workflows/build-apk.yml` — JavaScript validation and APK build.
+## فایل‌های اصلی
+- app/src/main/assets/index.html — رابط و منطق آموزشی.
+- app/src/main/java/com/hamrah/houshmand/MainActivity.kt — پوسته WebView اندروید.
+- app/src/main/java/com/hamrah/houshmand/NativeStorage.kt — SQLite، خروجی فایل و یادآورها.
+- server/main.py — API آموزشی.
+- .github/workflows/build-apk.yml — تست و ساخت APK.
