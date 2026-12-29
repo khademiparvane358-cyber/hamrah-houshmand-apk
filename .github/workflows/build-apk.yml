@@ -31,7 +31,8 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Require persistent signing key
+      - name: Select signing mode
+        id: signing
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -39,18 +40,17 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
-            if [ -z "${!name:-}" ]; then
-              echo "::error::Missing required GitHub Actions secret: $name"
-              echo "No APK was built. A temporary debug key cannot update the already-installed app."
-              exit 1
-            fi
-          done
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/hamrah-release.jks"
-          keytool -list -keystore "$RUNNER_TEMP/hamrah-release.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
-          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/hamrah-release.jks" >> "$GITHUB_ENV"
-          echo "ANDROID_SIGNING_MODE=release" >> "$GITHUB_ENV"
-          echo "Persistent release signing key validated."
+          if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ] && [ -n "${ANDROID_KEYSTORE_PASSWORD:-}" ] && [ -n "${ANDROID_KEY_ALIAS:-}" ] && [ -n "${ANDROID_KEY_PASSWORD:-}" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/hamrah-release.jks"
+            keytool -list -keystore "$RUNNER_TEMP/hamrah-release.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/hamrah-release.jks" >> "$GITHUB_ENV"
+            echo "ANDROID_SIGNING_MODE=release" >> "$GITHUB_ENV"
+            echo "Signing mode: persistent release key."
+          else
+            echo "ANDROID_SIGNING_MODE=debug" >> "$GITHUB_ENV"
+            echo "::warning::Persistent signing secrets are absent. This APK is for fresh installation only and cannot update an app signed with another key."
+            echo "Signing mode: debug (fresh install only)."
+          fi
 
       - name: Validate bundled JavaScript syntax
         run: |
@@ -81,30 +81,34 @@ jobs:
 
       - name: Build APK
         run: |
+          set -euo pipefail
+          mkdir -p dist
           if [ "$ANDROID_SIGNING_MODE" = "release" ]; then
             gradle --no-daemon assembleRelease
-            mkdir -p dist
-            cp app/build/outputs/apk/release/app-release.apk dist/hamrah-houshmand-release.apk
+            cp app/build/outputs/apk/release/app-release.apk dist/hamrah-houshmand-1.5.0-release.apk
           else
             gradle --no-daemon assembleDebug
-            mkdir -p dist
-            cp app/build/outputs/apk/debug/app-debug.apk dist/hamrah-houshmand-debug.apk
+            cp app/build/outputs/apk/debug/app-debug.apk dist/hamrah-houshmand-1.5.0-debug-fresh-install-only.apk
           fi
 
-      - name: Verify release APK signature
+      - name: Verify APK
         run: |
           set -euo pipefail
-          APK=dist/hamrah-houshmand-release.apk
+          if [ "$ANDROID_SIGNING_MODE" = "release" ]; then
+            APK=dist/hamrah-houshmand-1.5.0-release.apk
+          else
+            APK=dist/hamrah-houshmand-1.5.0-debug-fresh-install-only.apk
+          fi
           test -s "$APK"
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           test -n "$APKSIGNER"
           "$APKSIGNER" verify --verbose --print-certs "$APK"
-          echo "Release APK signature verification passed."
+          echo "APK signature verification passed."
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: hamrah-houshmand-${{ env.ANDROID_SIGNING_MODE }}-apk
+          name: hamrah-houshmand-1.5.0-${{ env.ANDROID_SIGNING_MODE }}-apk
           path: dist/*.apk
           if-no-files-found: error
           retention-days: 14
