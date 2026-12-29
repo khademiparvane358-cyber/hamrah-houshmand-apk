@@ -274,7 +274,7 @@ const chapterCounts={ریاضی:8,'علوم تجربی':15,فارسی:17,نگا�
 function subjectsFor(g){return subjectsByGrade[g]||subjectsByGrade[7]}
 function setOptions(el,arr){$(el).innerHTML=arr.map(x=>`<option value="${escapeHtml(x)}">${escapeHtml(x)}</option>`).join('')}
 function updateQuizSubjects(){const g=$('quizGrade').value;setOptions('quizSubject',subjectsFor(g));updateChapters()}
-function updateChapters(){const s=$('quizSubject').value;let n=Math.max(1,bankFor(s).length);let a=Array.from({length:n},(_,i)=>i+1);$('chapterFrom').innerHTML=a.map(x=>`<option value="${x}">پرسش ${fa(x)}</option>`).join('');$('chapterTo').innerHTML=a.map(x=>`<option value="${x}">پرسش ${fa(x)}</option>`).join('');$('chapterTo').value=n;scopeChanged()}
+function updateChapters(){const s=$('quizSubject').value;let n=Math.max(1,adaptiveQuestionPool($('quizGrade').value,s).length);let a=Array.from({length:n},(_,i)=>i+1);$('chapterFrom').innerHTML=a.map(x=>`<option value="${x}">پرسش ${fa(x)}</option>`).join('');$('chapterTo').innerHTML=a.map(x=>`<option value="${x}">پرسش ${fa(x)}</option>`).join('');$('chapterTo').value=n;scopeChanged()}
 function scopeChanged(){let v=$('quizScope').value;$('chapterFromWrap').style.display=v==='all'?'none':'block';$('chapterToWrap').style.display=v==='between'?'block':'none';}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 setOptions('solveSubject',subjectsFor(7));setOptions('mistakeSubject',subjectsFor(7));$('langLevel')?.addEventListener('change',renderLanguageWords);$('solveGrade').addEventListener('change',()=>setOptions('solveSubject',subjectsFor($('solveGrade').value)));
@@ -380,7 +380,7 @@ function adaptiveMathBank(grade){
  const add=(topic,level,question,answer,explain,wrong)=>{
   const key=question+'|'+answer;if(seen.has(key))return;seen.add(key);
   const opts=[...new Set([answer,...wrong].filter(x=>String(x)!==String(answer)))].slice(0,4);
-  while(opts.length<4)opts.push(num(Number(answer)+opts.length+2));
+  while(opts.length<4){const base=Number(String(answer).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));opts.push(num((Number.isFinite(base)?base:0)+opts.length+2));}
   const shuffled=shuffleArray(opts);out.push([question,shuffled,shuffled.indexOf(answer),level,explain,{_source:'بانک مولد تطبیقی آفلاین',_topic:topic,_kind:'mcq'}]);
  };
  for(let k=0;k<5;k++){
@@ -468,7 +468,7 @@ function generateQuiz(){
 function updateQuizTimer(){let m=Math.floor(quizSeconds/60),s=quizSeconds%60;$('quizTimer').textContent=`زمان باقی‌مانده: ${fa(m)}:${String(s).padStart(2,'0')}`}
 function normalizeAnswer(v){return String(v||'').trim().toLowerCase().replace(/[\u064a]/g,'ی').replace(/[\u0643]/g,'ک').replace(/[\u0640\u064b-\u065f]/g,'').replace(/[.,،؛!?؟\s]/g,'')}
 function renderQuiz(){
- const qz=currentQuiz;if(!qz)return;const box=$('quizOutput');box.innerHTML=`<h3>آزمون ${escapeHtml(qz.sub)} — پایه ${fa(qz.grade)}</h3><p class="small">${qz.mode==='exam'?'حالت شبیه‌سازی آزمون':'حالت تمرینی'} · ${fa(qz.qs.length)} سؤال · سطح تطبیقی ${qz.adaptiveLevel||'ترکیبی'}${qz.scope==='all'?' · همه پرسش‌های در دسترس':qz.scope==='one'?' · یک بخش از بانک':' · بازه بخش‌های بانک'}</p>`;
+ const qz=currentQuiz;if(!qz)return;const box=$('quizOutput');box.innerHTML=`<h3>آزمون ${escapeHtml(qz.sub)} — پایه ${fa(qz.grade)}</h3><p class="small">${qz.mode==='exam'?'حالت شبیه‌سازی آزمون':'حالت تمرینی'} · ${fa(qz.qs.length)} سؤال · سطح تطبیقی ${qz.adaptiveLevel||'ترکیبی'} · بانک ریاضی مولد و بانک نمونه/شخصی${qz.scope==='all'?' · همه پرسش‌های در دسترس':qz.scope==='one'?' · یک بخش از بانک':' · بازه بخش‌های بانک'}</p>`;
  qz.qs.forEach((q,i)=>{const d=document.createElement('div');d.className='qitem';const h=document.createElement('b');h.textContent=`${fa(i+1)}. ${q.q}`;d.append(h);const meta=document.createElement('div');meta.className='small';meta.textContent=`منبع: ${q.source||'نمونه داخلی'}${q.topic?' · مبحث: '+q.topic:''}`;d.append(meta);if(q.type==='short'){const inp=document.createElement('input');inp.type='text';inp.id=`answer_${i}`;inp.placeholder='پاسخ کوتاه را بنویس';d.append(inp)}else{q.opts.forEach((o,j)=>{const l=document.createElement('label'),inp=document.createElement('input');inp.type='radio';inp.name='q'+i;inp.value=j;l.append(inp,document.createTextNode(o));d.append(l)})}box.append(d)});
  const b=document.createElement('button');b.className='primary';b.textContent='پایان و تصحیح آزمون';b.onclick=()=>gradeQuiz(false);box.append(b);
 }
@@ -477,7 +477,7 @@ function gradeQuiz(auto=false){
  if(!currentQuiz||currentQuiz.finished)return;if(quizTimerHandle){clearInterval(quizTimerHandle);quizTimerHandle=null}currentQuiz.finished=true;
  let correct=0,wrong=0,blank=0,answers=[];
  currentQuiz.qs.forEach((q,i)=>{let v=null,ok=false;if(q.type==='short'){const field=$(`answer_${i}`);const raw=field?field.value.trim():'';v=raw||null;ok=!!raw&&normalizeAnswer(raw)===normalizeAnswer(q.opts[q.ans])}else{const chosen=document.querySelector(`input[name="q${i}"]:checked`);v=chosen?+chosen.value:null;ok=v===q.ans}if(ok)correct++;else if(v===null||v==='')blank++;else wrong++;answers.push({question:q.q,chosen:v,chosenText:q.type==='short'?(v||''):(v===null?'':q.opts[v]),correct:q.ans,correctText:q.opts[q.ans],explanation:q.exp,ok,type:q.type})});
- const total=currentQuiz.qs.length,percent=total?Math.round(correct/total*100):0,pass=percent>=+(data.settings.passMark||70);
+ const total=currentQuiz.qs.length,percent=total?Math.round(correct/total*100):0,pass=percent>=+(data.settings.passMark||70);\n // ثبت خودکار خطاهای آزمون برای تشخیص ضعف و تطبیق آزمون بعدی\n data.mistakes=data.mistakes||[];answers.forEach((a,i)=>{if(!a.ok&&a.chosen!==null){const q=currentQuiz.qs[i],topic=q.topic||'تمرین آزمون';data.mistakes.unshift({id:Date.now()+i,subject:currentQuiz.sub,grade:currentQuiz.grade,topic,question:a.question,reason:'پاسخ نادرست در آزمون تطبیقی',fix:a.explanation||('پاسخ صحیح: '+a.correctText),date:new Date().toLocaleDateString('fa-IR'),resolved:false,source:'آزمون'});}});data.mistakes=data.mistakes.slice(0,300);
  playQuizFeedback(percent>=+(data.settings.passMark||70));
  const record={id:Date.now(),sub:currentQuiz.sub,grade:currentQuiz.grade,total,correct,wrong,blank,percent,pass,date:new Date().toLocaleString('fa-IR'),mode:currentQuiz.mode,answers};data.reports=data.reports||[];data.reports.unshift(record);data.reports=data.reports.slice(0,200);saveData();
  const box=$('quizOutput'),result=document.createElement('div');result.className='notice';result.textContent=`${pass?'نتیجه: قبول':'نتیجه: نیاز به مرور'} | ${fa(correct)} درست، ${fa(wrong)} نادرست، ${fa(blank)} بی‌پاسخ | درصد: ${fa(percent)}٪ | حدنصاب: ${fa(data.settings.passMark||70)}٪`;box.prepend(result);
