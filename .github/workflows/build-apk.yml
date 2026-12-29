@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build debug APK
+    name: Build Android APK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source
@@ -31,13 +31,30 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Configure persistent signing key (when provided)
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/hamrah-release.jks"
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/hamrah-release.jks" >> "$GITHUB_ENV"
+            echo "ANDROID_SIGNING_MODE=release" >> "$GITHUB_ENV"
+            echo "Persistent release signing key configured."
+          else
+            echo "ANDROID_SIGNING_MODE=debug" >> "$GITHUB_ENV"
+            echo "::warning::Release signing secrets are not configured. This debug APK cannot update an app signed with another key."
+          fi
+
       - name: Validate bundled JavaScript syntax
         run: |
           node <<'NODE'
           const fs = require('node:fs');
           const { execFileSync } = require('node:child_process');
           const html = fs.readFileSync('app/src/main/assets/index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
+          const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
             .map(match => match[1]).filter(source => source.trim());
           if (!scripts.length) throw new Error('No inline JavaScript found');
           scripts.forEach((source, index) => {
@@ -48,13 +65,22 @@ jobs:
           console.log(`Validated ${scripts.length} inline JavaScript blocks.`);
           NODE
 
-      - name: Build debug APK
-        run: gradle --no-daemon assembleDebug
+      - name: Build APK
+        run: |
+          if [ "$ANDROID_SIGNING_MODE" = "release" ]; then
+            gradle --no-daemon assembleRelease
+            mkdir -p dist
+            cp app/build/outputs/apk/release/app-release.apk dist/hamrah-houshmand-release.apk
+          else
+            gradle --no-daemon assembleDebug
+            mkdir -p dist
+            cp app/build/outputs/apk/debug/app-debug.apk dist/hamrah-houshmand-debug.apk
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: hamrah-houshmand-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: hamrah-houshmand-${{ env.ANDROID_SIGNING_MODE }}-apk
+          path: dist/*.apk
           if-no-files-found: error
           retention-days: 14
