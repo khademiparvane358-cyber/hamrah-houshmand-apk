@@ -705,14 +705,35 @@ populateExtraSubjects();renderGoals();renderFlashcards();renderFocus();
   if('Notification' in window && Notification.permission==='default') { /* permission is requested only after an explicit user action */ }
   const originalAddPlan=window.addPlan;
   window.addPlan=function(){originalAddPlan();schedulePlanAlerts();};
-  function schedulePlanAlerts(){if(!('Notification' in window)||Notification.permission!=='granted')return;let now=Date.now();(data.plans||[]).filter(p=>!p.done).forEach(p=>{let at=new Date(p.date+'T'+p.time).getTime()-5*60*1000;if(at>now&&at-now<7*86400000&&!window.__planAlerts?.has(p.id)){window.__planAlerts=window.__planAlerts||new Set();window.__planAlerts.add(p.id);setTimeout(()=>{if(!p.done&&data.plans.some(x=>x.id===p.id))new Notification('یادآوری برنامه مطالعه',{body:p.title+' · پنج دقیقه دیگر'});},at-now)}})}
+  function schedulePlanAlerts(){
+    const now=Date.now();
+    if(window.NativeStore&&typeof window.NativeStore.scheduleReminder==='function'){
+      (data.plans||[]).forEach(p=>{
+        const id=String(p.id),at=new Date(p.date+'T'+(p.time||'18:00')).getTime()-5*60*1000;
+        if(p.done||planStatus(p)==='done'||!Number.isFinite(at)||at<=now)window.NativeStore.cancelReminder(id);
+        else window.NativeStore.scheduleReminder(id,p.title,at);
+      });
+      return;
+    }
+    if(!('Notification' in window)||Notification.permission!=='granted')return;
+    (data.plans||[]).filter(p=>!p.done).forEach(p=>{let at=new Date(p.date+'T'+p.time).getTime()-5*60*1000;if(at>now&&at-now<7*86400000&&!window.__planAlerts?.has(p.id)){window.__planAlerts=window.__planAlerts||new Set();window.__planAlerts.add(p.id);setTimeout(()=>{if(!p.done&&data.plans.some(x=>x.id===p.id))new Notification('یادآوری برنامه مطالعه',{body:p.title+' · پنج دقیقه دیگر'});},at-now)}})
+  }
   window.enablePlanNotifications=async function(){
+    if(window.NativeStore&&typeof window.NativeStore.requestNotificationPermission==='function'){
+      if(!window.NativeStore.requestNotificationPermission()){
+        alert('برای فعال‌سازی یادآوری، اجازه اعلان برنامه را در پنجره اندروید تأیید کن؛ سپس یک‌بار دیگر همین دکمه را بزن.');
+        return;
+      }
+      schedulePlanAlerts();
+      alert('یادآوری بومی اندروید فعال شد. اعلان هر جلسه پنج دقیقه پیش از زمان شروع برنامه‌ریزی‌شده ارسال می‌شود.');
+      return;
+    }
     const hasNativeNotice=('Notification' in window)&&typeof Notification.requestPermission==='function';
     if(hasNativeNotice){
       try{
         let permission=Notification.permission;
         if(permission==='default')permission=await Notification.requestPermission();
-        if(permission==='granted'){schedulePlanAlerts();alert('اعلان‌های دستگاه فعال شد. برای دریافت اعلان زمان‌بندی‌شده، محدودیت‌های اجرای پس‌زمینه اندروید ممکن است اثر بگذارد.');return;}
+        if(permission==='granted'){schedulePlanAlerts();alert('اعلان‌ها فعال شدند؛ برای دریافت یادآوری باید برنامه در مرورگر باز باشد.');return;}
       }catch(error){console.warn('Notification permission unavailable',error);}
     }
     if(window.__planReminderTicker)clearInterval(window.__planReminderTicker);
@@ -720,13 +741,14 @@ populateExtraSubjects();renderGoals();renderFlashcards();renderFocus();
       const now=new Date(),today=localDateValue(now),clock=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
       (data.plans||[]).filter(p=>!p.done&&planStatus(p)!=='done'&&p.date===today&&String(p.time||'')<=clock&&!shownPlanReminders.has(String(p.id))).forEach(p=>{
         shownPlanReminders.add(String(p.id));
-        if(('Notification' in window)&&Notification.permission==='granted')new Notification('یادآوری مطالعه',{body:p.title+' · '+(p.duration||0)+' دقیقه'});
-        else alert('یادآوری برنامه مطالعه\\n'+p.title+'\\nمدت: '+(p.duration||0)+' دقیقه');
+        alert('یادآوری برنامه مطالعه\\n'+p.title+'\\nمدت: '+(p.duration||0)+' دقیقه');
       });
     };
     check();window.__planReminderTicker=setInterval(check,15000);
-    alert('یادآوری داخل برنامه فعال شد. وقتی برنامه باز و فعال باشد، زمان جلسه‌ها را بررسی می‌کند؛ اعلان مطمئن هنگام بسته‌بودن برنامه هنوز در نسخه اندروید پیاده‌سازی نشده است.');
+    alert('یادآوری داخل برنامه فعال شد. تا وقتی برنامه باز باشد زمان جلسه‌ها را بررسی می‌کند.');
   };
+  const baseRenderPlans=window.renderPlans;
+  window.renderPlans=function(){baseRenderPlans();schedulePlanAlerts();};
   // Refresh all widgets after initial page load.
   document.addEventListener('DOMContentLoaded',()=>{});
   window.addEventListener('storage',e=>{if(e.key===DBKEY){data=loadData();refreshStats();renderNotes();renderPlans();renderHistory();renderReports()}});
