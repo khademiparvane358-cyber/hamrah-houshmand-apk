@@ -372,6 +372,65 @@ const questionBank={
 ['کدام نهاد قانون‌گذاری کشور را بر عهده دارد؟',['مجلس شورای اسلامی','کتابخانه ملی','هلال احمر','شهرداری'],0,'متوسط','مجلس شورای اسلامی وظیفه قانون‌گذاری را بر عهده دارد.']
 ]
 };
+
+// بانک مولد تطبیقی آفلاین: تولید پرسش‌های تازه ریاضی متناسب با پایه
+function adaptiveMathBank(grade){
+ const g=Number(grade),out=[],seen=new Set();
+ const num=n=>String(n).replace(/\\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[+d]);
+ const add=(topic,level,question,answer,explain,wrong)=>{
+  const key=question+'|'+answer;if(seen.has(key))return;seen.add(key);
+  const opts=[...new Set([answer,...wrong].filter(x=>String(x)!==String(answer)))].slice(0,4);
+  while(opts.length<4)opts.push(num(Number(answer)+opts.length+2));
+  const shuffled=shuffleArray(opts);out.push([question,shuffled,shuffled.indexOf(answer),level,explain,{_source:'بانک مولد تطبیقی آفلاین',_topic:topic,_kind:'mcq'}]);
+ };
+ for(let k=0;k<5;k++){
+  const a=g<=3?2+Math.floor(Math.random()*18):g<=6?12+Math.floor(Math.random()*70):20+Math.floor(Math.random()*180);
+  const b=g<=3?1+Math.floor(Math.random()*12):g<=6?2+Math.floor(Math.random()*25):2+Math.floor(Math.random()*35);
+  const sum=a+b;
+  add('جمع','آسان',`حاصل ${num(a)} + ${num(b)} چند است؟`,num(sum),'دو مقدار را با هم جمع می‌کنیم.',[num(sum+1),num(Math.abs(a-b)),num(sum+3)]);
+  const big=Math.max(a,b),small=Math.min(a,b),diff=big-small;
+  add('تفریق','متوسط',`حاصل ${num(big)} − ${num(small)} کدام است؟`,num(diff),'عدد کوچک‌تر را از عدد بزرگ‌تر کم می‌کنیم.',[num(diff+2),num(diff+5),num(diff+1)]);
+  if(g>=2){
+   const m=2+Math.floor(Math.random()*(g<=3?8:15)),n=2+Math.floor(Math.random()*(g<=3?9:18)),v=m*n;
+   add('ضرب','آسان',`حاصل ${num(m)} × ${num(n)} چند است؟`,num(v),'ضرب یعنی جمع تکراری.',[num(v+m),num(v-n),num(v+Math.max(m,n))]);
+   add('تقسیم','متوسط',`اگر ${num(v)} را بر ${num(m)} تقسیم کنیم، حاصل چیست؟`,num(n),'برای تقسیم، عددی را پیدا می‌کنیم که در مقسوم‌علیه ضرب شود و مقسوم را بسازد.',[num(n+1),num(n+2),num(Math.max(1,n-1))]);
+  }
+  if(g>=3){
+   const x=2+Math.floor(Math.random()*12);
+   add('کسر','متوسط',`سه‌چهارمِ ${num(x*4)} چند است؟`,num(x*3),'یک‌چهارم را با تقسیم بر ۴ می‌یابیم و در ۳ ضرب می‌کنیم.',[num(x*2),num(x*4),num(x+3)]);
+   add('محیط','متوسط',`محیط مربعی با ضلع ${num(x)} سانتی‌متر چقدر است؟`,num(4*x),'محیط مربع چهار برابر ضلع است.',[num(2*x),num(3*x),num(x*x)]);
+  }
+  if(g>=5){
+   const p=10*(1+Math.floor(Math.random()*9)),base=100*(1+Math.floor(Math.random()*9)),pct=base*p/100;
+   add('درصد','متوسط',`${num(p)} درصدِ ${num(base)} برابر چند است؟`,num(pct),'درصد را بر ۱۰۰ تقسیم و در مقدار کل ضرب می‌کنیم.',[num(pct+10),num(pct/2),num(base-pct)]);
+   const l=3+Math.floor(Math.random()*12),w=2+Math.floor(Math.random()*9);
+   add('مساحت','متوسط',`مساحت مستطیلی با طول ${num(l)} و عرض ${num(w)} چند واحد مربع است؟`,num(l*w),'مساحت مستطیل برابر طول ضربدر عرض است.',[num(2*(l+w)),num(l+w),num(l*w+w)]);
+  }
+  if(g>=7){
+   const x=2+Math.floor(Math.random()*12),c=2+Math.floor(Math.random()*15),rhs=x+c;
+   add('معادله خطی','سخت',`اگر x + ${num(c)} = ${num(rhs)} باشد، x چند است؟`,num(x),'مقدار ثابت را از دو طرف معادله کم می‌کنیم.',[num(x+1),num(c),num(rhs)]);
+   const m=2+Math.floor(Math.random()*8),z=2+Math.floor(Math.random()*10),r=m*z;
+   add('معادله خطی','سخت',`اگر ${num(m)}x = ${num(r)} باشد، مقدار x چیست؟`,num(z),'هر دو طرف را بر ضریب x تقسیم می‌کنیم.',[num(z+1),num(z+2),num(m)]);
+   const q=2+Math.floor(Math.random()*7);
+   add('توان','متوسط',`حاصل ${num(q)} به توان ۲ کدام است؟`,num(q*q),'توان دوم یعنی عدد را در خودش ضرب کنیم.',[num(q*2),num(q*q+q),num(q+2)]);
+  }
+ }
+ return out;
+}
+function adaptiveDifficulty(grade,subject){
+ const rows=(data.reports||[]).filter(r=>String(r.grade)===String(grade)&&r.sub===subject&&Number.isFinite(Number(r.percent))).slice(0,5);
+ const mistakes=(data.mistakes||[]).filter(m=>m.subject===subject&&!m.resolved).length;
+ if(!rows.length)return mistakes>=3?'آسان':'متوسط';
+ const avg=rows.reduce((s,r)=>s+Number(r.percent),0)/rows.length;
+ if(avg<55||mistakes>=5)return 'آسان';
+ if(avg>=82&&mistakes===0)return 'سخت';
+ return 'متوسط';
+}
+function adaptiveQuestionPool(grade,subject){
+ const base=bankFor(subject).map((q,i)=>({...q,_source:'نمونه داخلی',_index:i}));
+ return subject==='ریاضی'?base.concat(adaptiveMathBank(grade)):base;
+}
+
 function bankFor(subject){return questionBank[subject]||[
 [`کدام گزینه درباره درس ${subject} درست‌تر است؟`,['مطالعه و تمرین به یادگیری کمک می‌کند','تمرین هیچ فایده‌ای ندارد','مرور همیشه بی‌فایده است','یادگیری بدون توجه بهتر است'],0,'آسان','مطالعه منظم و تمرین به یادگیری کمک می‌کند.'],
 [`برای یادگیری بهتر ${subject} چه کاری مناسب‌تر است؟`,['مرور و تمرین','حفظ بدون فهم','رها کردن تمرین','مطالعه نامنظم'],0,'متوسط','مرور و تمرین منظم به تثبیت یادگیری کمک می‌کند.']
@@ -384,13 +443,13 @@ function generateQuiz(){
  if(scope==='between'&&from>to)return alert('شماره پرسش شروع نباید از شماره پرسش پایان بزرگ‌تر باشد.');
  const requested=+$('quizCount').value,level=$('quizLevel').value,type=$('quizType').value;
  if(!Number.isInteger(requested)||requested<1)return alert('تعداد سؤال معتبر نیست.');
- let sourcePool=bankFor(sub).map((q,i)=>({...q,_source:'نمونه داخلی',_index:i}));
+ let sourcePool=adaptiveQuestionPool(grade,sub);const adaptiveLevel=adaptiveDifficulty(grade,sub);
  const authored=(data.academy?.questions||[]).filter(q=>String(q.grade)===String(grade)&&q.subject===sub&&['mcq','truefalse','short'].includes(q.type)&&(type==='short'?q.type==='short':type==='mcq'?q.type!=='short':true)).map(q=>[q.text,q.type==='truefalse'?['درست','نادرست']:q.type==='short'?[q.answer]:q.opts,q.type==='truefalse'?(q.answer==='درست'?0:1):q.type==='short'?0:Math.max(0,Number(q.answer)-1),q.level||'متوسط',q.explanation||'',{_source:'بانک شخصی',_topic:q.topic||'',_kind:q.type==='short'?'short':'mcq'}]);
  sourcePool=sourcePool.concat(authored);
  // شماره‌های این بخش شماره ردیف بانک هستند، نه فصل رسمی کتاب.
  if(scope==='one') sourcePool=sourcePool.slice(Math.max(0,from-1),Math.max(0,from));
  if(scope==='between') sourcePool=sourcePool.slice(Math.max(0,from-1),Math.max(0,to));
- let pool=sourcePool.filter(q=>level==='ترکیبی'||q[3]===level||(level==='سخت'&&q[3]==='متوسط'));
+ const chosenLevel=level==='ترکیبی'?adaptiveLevel:level;let pool=sourcePool.filter(q=>q[3]===chosenLevel||(chosenLevel==='سخت'&&q[3]==='متوسط'));
  if(!pool.length && sourcePool.length) pool=sourcePool;
  pool=shuffleArray(pool);
  // The current offline bank is small: never silently duplicate questions to pretend it is a full test.
@@ -399,7 +458,7 @@ function generateQuiz(){
  const qs=selected.map(q=>({q:q[0],opts:q[1],ans:q[2],level:q[3],exp:q[4],source:q[5]?q[5]._source:'نمونه داخلی',topic:q[5]?. _topic||'',type:q[5]?q[5]._kind:(type==='short'?'short':type==='mcq'?'mcq':(Math.random()<.25?'short':'mcq'))}));
  if(data.settings.shuffle!==false)shuffleArray(qs);
  const minutes=+$('quizMinutes').value;
- currentQuiz={sub,grade,qs,requested,scope,from,to,mode:$('quizMode').value,minutes,started:Date.now(),finished:false};
+ currentQuiz={sub,grade,qs,requested,scope,from,to,mode:$('quizMode').value,minutes,started:Date.now(),finished:false,adaptiveLevel:chosenLevel};
  data.quizzes.unshift({sub,grade,count:qs.length,date:new Date().toLocaleString('fa-IR')});data.quizzes=data.quizzes.slice(0,100);saveData();
  log('ساخت آزمون',`پایه ${grade}، ${sub}، ${qs.length} سؤال`);renderQuiz();
  if(quizTimerHandle)clearInterval(quizTimerHandle);
@@ -409,7 +468,7 @@ function generateQuiz(){
 function updateQuizTimer(){let m=Math.floor(quizSeconds/60),s=quizSeconds%60;$('quizTimer').textContent=`زمان باقی‌مانده: ${fa(m)}:${String(s).padStart(2,'0')}`}
 function normalizeAnswer(v){return String(v||'').trim().toLowerCase().replace(/[\u064a]/g,'ی').replace(/[\u0643]/g,'ک').replace(/[\u0640\u064b-\u065f]/g,'').replace(/[.,،؛!?؟\s]/g,'')}
 function renderQuiz(){
- const qz=currentQuiz;if(!qz)return;const box=$('quizOutput');box.innerHTML=`<h3>آزمون ${escapeHtml(qz.sub)} — پایه ${fa(qz.grade)}</h3><p class="small">${qz.mode==='exam'?'حالت شبیه‌سازی آزمون':'حالت تمرینی'} · ${fa(qz.qs.length)} سؤال${qz.scope==='all'?' · کل بانک نمونه':qz.scope==='one'?' · یک بخش از بانک نمونه':' · بازه بخش‌های بانک نمونه'}</p>`;
+ const qz=currentQuiz;if(!qz)return;const box=$('quizOutput');box.innerHTML=`<h3>آزمون ${escapeHtml(qz.sub)} — پایه ${fa(qz.grade)}</h3><p class="small">${qz.mode==='exam'?'حالت شبیه‌سازی آزمون':'حالت تمرینی'} · ${fa(qz.qs.length)} سؤال · سطح تطبیقی ${qz.adaptiveLevel||'ترکیبی'}${qz.scope==='all'?' · همه پرسش‌های در دسترس':qz.scope==='one'?' · یک بخش از بانک':' · بازه بخش‌های بانک'}</p>`;
  qz.qs.forEach((q,i)=>{const d=document.createElement('div');d.className='qitem';const h=document.createElement('b');h.textContent=`${fa(i+1)}. ${q.q}`;d.append(h);const meta=document.createElement('div');meta.className='small';meta.textContent=`منبع: ${q.source||'نمونه داخلی'}${q.topic?' · مبحث: '+q.topic:''}`;d.append(meta);if(q.type==='short'){const inp=document.createElement('input');inp.type='text';inp.id=`answer_${i}`;inp.placeholder='پاسخ کوتاه را بنویس';d.append(inp)}else{q.opts.forEach((o,j)=>{const l=document.createElement('label'),inp=document.createElement('input');inp.type='radio';inp.name='q'+i;inp.value=j;l.append(inp,document.createTextNode(o));d.append(l)})}box.append(d)});
  const b=document.createElement('button');b.className='primary';b.textContent='پایان و تصحیح آزمون';b.onclick=()=>gradeQuiz(false);box.append(b);
 }
