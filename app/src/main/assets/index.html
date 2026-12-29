@@ -384,7 +384,7 @@ function generateQuiz(){
  const requested=+$('quizCount').value,level=$('quizLevel').value,type=$('quizType').value;
  if(!Number.isInteger(requested)||requested<1)return alert('تعداد سؤال معتبر نیست.');
  let sourcePool=bankFor(sub).map((q,i)=>({...q,_source:'نمونه داخلی',_index:i}));
- const authored=(data.academy?.questions||[]).filter(q=>String(q.grade)===String(grade)&&q.subject===sub&&['mcq','truefalse'].includes(q.type)).map(q=>[q.text,q.type==='truefalse'?['درست','نادرست']:q.opts,q.type==='truefalse'?(q.answer==='درست'?0:1):Math.max(0,Number(q.answer)-1),q.level||'متوسط',q.explanation||'',{_source:'بانک شخصی',_topic:q.topic||''}]);
+ const authored=(data.academy?.questions||[]).filter(q=>String(q.grade)===String(grade)&&q.subject===sub&&['mcq','truefalse','short'].includes(q.type)&&(type!=='mcq'||q.type!=='short')).map(q=>[q.text,q.type==='truefalse'?['درست','نادرست']:q.type==='short'?[q.answer]:q.opts,q.type==='truefalse'?(q.answer==='درست'?0:1):q.type==='short'?0:Math.max(0,Number(q.answer)-1),q.level||'متوسط',q.explanation||'',{_source:'بانک شخصی',_topic:q.topic||'',_kind:q.type==='short'?'short':'mcq'}]);
  sourcePool=sourcePool.concat(authored);
  // شماره‌های این بخش شماره ردیف بانک هستند، نه فصل رسمی کتاب.
  if(scope==='one') sourcePool=sourcePool.slice(Math.max(0,from-1),Math.max(0,from));
@@ -395,7 +395,7 @@ function generateQuiz(){
  // The current offline bank is small: never silently duplicate questions to pretend it is a full test.
  const selected=shuffleArray(pool).slice(0,requested);
  if(!selected.length)return alert('برای این درس و محدوده، پرسشی در بانک نمونه وجود ندارد.');
- const qs=selected.map(q=>({q:q[0],opts:q[1],ans:q[2],level:q[3],exp:q[4],source:q[5]?q[5]._source:'نمونه داخلی',topic:q[5]?. _topic||'',type:type==='short'?'short':type==='mcq'?'mcq':(Math.random()<.25?'short':'mcq')}));
+ const qs=selected.map(q=>({q:q[0],opts:q[1],ans:q[2],level:q[3],exp:q[4],source:q[5]?q[5]._source:'نمونه داخلی',topic:q[5]?. _topic||'',type:q[5]?q[5]._kind:(type==='short'?'short':type==='mcq'?'mcq':(Math.random()<.25?'short':'mcq'))}));
  if(data.settings.shuffle!==false)shuffleArray(qs);
  const minutes=+$('quizMinutes').value;
  currentQuiz={sub,grade,qs,requested,scope,from,to,mode:$('quizMode').value,minutes,started:Date.now(),finished:false};
