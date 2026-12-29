@@ -12,11 +12,14 @@ import android.webkit.WebViewClient
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
+    private lateinit var nativeStorage: NativeStorage
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private val fileRequestCode = 4102
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        nativeStorage = NativeStorage(applicationContext)
         webView = WebView(this)
         setContentView(webView)
 
@@ -24,20 +27,27 @@ class MainActivity : Activity() {
         webView.settings.domStorageEnabled = true
         webView.settings.allowFileAccess = true
         webView.settings.allowContentAccess = true
+        webView.settings.allowFileAccessFromFileURLs = false
+        webView.settings.allowUniversalAccessFromFileURLs = false
         webView.settings.javaScriptCanOpenWindowsAutomatically = false
         webView.settings.setSupportMultipleWindows(false)
+
+        // The bridge is used only by the bundled local asset. Remote links are
+        // always opened outside this WebView.
+        webView.addJavascriptInterface(nativeStorage, "NativeStore")
+
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
-                val url = request?.url ?: return false
-                if (url.scheme == "https" || url.scheme == "http") {
-                    if (url.host != "localhost") {
-                        startActivity(Intent(Intent.ACTION_VIEW, url))
-                        return true
-                    }
+                val uri = request?.url ?: return false
+                if (uri.scheme == "file" && uri.path == "/android_asset/index.html") return false
+                if (uri.scheme == "http" || uri.scheme == "https") {
+                    startActivity(Intent(Intent.ACTION_VIEW, uri))
+                    return true
                 }
-                return false
+                return uri.scheme != "about"
             }
         }
+
         webView.webChromeClient = object : WebChromeClient() {
             override fun onShowFileChooser(
                 webView: WebView?,
@@ -48,7 +58,7 @@ class MainActivity : Activity() {
                 this@MainActivity.fileCallback = filePathCallback
                 val intent = fileChooserParams?.createIntent() ?: Intent(Intent.ACTION_GET_CONTENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
-                    type = "image/*"
+                    type = "*/*"
                 }
                 return try {
                     startActivityForResult(intent, fileRequestCode)
@@ -60,7 +70,17 @@ class MainActivity : Activity() {
                 }
             }
         }
-        webView.loadUrl("file:///android_asset/index.html")
+
+        if (savedInstanceState != null) {
+            webView.restoreState(savedInstanceState)
+        } else {
+            webView.loadUrl("file:///android_asset/index.html")
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        if (::webView.isInitialized) webView.saveState(outState)
+        super.onSaveInstanceState(outState)
     }
 
     @Deprecated("Deprecated in Android")
@@ -79,10 +99,14 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        fileCallback?.onReceiveValue(null)
+        fileCallback = null
         if (::webView.isInitialized) {
             webView.stopLoading()
+            webView.removeJavascriptInterface("NativeStore")
             webView.destroy()
         }
+        if (::nativeStorage.isInitialized) nativeStorage.close()
         super.onDestroy()
     }
 }
