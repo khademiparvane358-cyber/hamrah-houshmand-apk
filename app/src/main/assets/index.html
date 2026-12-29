@@ -115,7 +115,7 @@ function downloadTextFile(fileName, mimeType, contents) {
 <section id="solver" class="page">
 <div class="card"><h2>حل سؤال با متن و تصویر</h2><div class="grid"><div class="field"><label>پایه</label><select id="solveGrade"></select></div><div class="field"><label>درس</label><select id="solveSubject"></select></div></div>
 <div class="field"><label>متن سؤال</label><textarea id="solveText" placeholder="صورت سؤال را کامل بنویس..."></textarea></div>
-<div class="field"><label>تصویر سؤال (اختیاری)</label><input id="solveImage" type="file" accept="image/png,image/jpeg,image/webp"><div class="small">حداکثر ۵ مگابایت؛ در صورت دسترسی به اینترنت، متن انگلیسی تصویر با OCR استخراج می‌شود؛ تشخیص فارسی ممکن است نیازمند اصلاح دستی باشد.</div><img id="imagePreview" style="display:none;max-width:100%;max-height:260px;border-radius:12px;margin-top:10px"></div>
+<div class="field"><label>تصویر سؤال (اختیاری)</label><input id="solveImage" type="file" accept="image/png,image/jpeg,image/webp"><div class="small">حداکثر ۵ مگابایت؛ با دریافت کتابخانه OCR از اینترنت، متن فارسی و انگلیسی تصویر تلاش می‌شود استخراج شود؛ کیفیت تشخیص به وضوح تصویر وابسته است و متن باید بازبینی شود.</div><img id="imagePreview" style="display:none;max-width:100%;max-height:260px;border-radius:12px;margin-top:10px"></div>
 <div class="actions"><button class="primary" onclick="submitSolve()">ارسال برای حل تشریحی</button><button onclick="resetSolve()">پاک کردن</button></div><div id="solveResult" class="result">پس از اتصال API، پاسخ مرحله‌به‌مرحله در این قسمت نمایش داده می‌شود.</div>
 </div></section>
 
@@ -696,7 +696,27 @@ populateExtraSubjects();renderGoals();renderFlashcards();renderFocus();
   const originalAddPlan=window.addPlan;
   window.addPlan=function(){originalAddPlan();schedulePlanAlerts();};
   function schedulePlanAlerts(){if(!('Notification' in window)||Notification.permission!=='granted')return;let now=Date.now();(data.plans||[]).filter(p=>!p.done).forEach(p=>{let at=new Date(p.date+'T'+p.time).getTime()-5*60*1000;if(at>now&&at-now<7*86400000&&!window.__planAlerts?.has(p.id)){window.__planAlerts=window.__planAlerts||new Set();window.__planAlerts.add(p.id);setTimeout(()=>{if(!p.done&&data.plans.some(x=>x.id===p.id))new Notification('یادآوری برنامه مطالعه',{body:p.title+' · پنج دقیقه دیگر'});},at-now)}})}
-  window.enablePlanNotifications=async function(){if(!('Notification' in window))return alert('مرورگر این دستگاه از اعلان پشتیبانی نمی‌کند.');let p=await Notification.requestPermission();if(p==='granted'){schedulePlanAlerts();alert('اعلان‌ها فعال شدند؛ برای دریافت یادآوری باید برنامه در مرورگر باز باشد.')}else alert('اجازه اعلان داده نشد.');};
+  window.enablePlanNotifications=async function(){
+    const hasNativeNotice=('Notification' in window)&&typeof Notification.requestPermission==='function';
+    if(hasNativeNotice){
+      try{
+        let permission=Notification.permission;
+        if(permission==='default')permission=await Notification.requestPermission();
+        if(permission==='granted'){schedulePlanAlerts();alert('اعلان‌های دستگاه فعال شد. برای دریافت اعلان زمان‌بندی‌شده، محدودیت‌های اجرای پس‌زمینه اندروید ممکن است اثر بگذارد.');return;}
+      }catch(error){console.warn('Notification permission unavailable',error);}
+    }
+    if(window.__planReminderTicker)clearInterval(window.__planReminderTicker);
+    const check=()=>{
+      const now=new Date(),today=localDateValue(now),clock=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+      (data.plans||[]).filter(p=>!p.done&&planStatus(p)!=='done'&&p.date===today&&String(p.time||'')<=clock&&!shownPlanReminders.has(String(p.id))).forEach(p=>{
+        shownPlanReminders.add(String(p.id));
+        if(('Notification' in window)&&Notification.permission==='granted')new Notification('یادآوری مطالعه',{body:p.title+' · '+(p.duration||0)+' دقیقه'});
+        else alert('یادآوری برنامه مطالعه\\n'+p.title+'\\nمدت: '+(p.duration||0)+' دقیقه');
+      });
+    };
+    check();window.__planReminderTicker=setInterval(check,15000);
+    alert('یادآوری داخل برنامه فعال شد. وقتی برنامه باز و فعال باشد، زمان جلسه‌ها را بررسی می‌کند؛ اعلان مطمئن هنگام بسته‌بودن برنامه هنوز در نسخه اندروید پیاده‌سازی نشده است.');
+  };
   // Refresh all widgets after initial page load.
   document.addEventListener('DOMContentLoaded',()=>{});
   window.addEventListener('storage',e=>{if(e.key===DBKEY){data=loadData();refreshStats();renderNotes();renderPlans();renderHistory();renderReports()}});
