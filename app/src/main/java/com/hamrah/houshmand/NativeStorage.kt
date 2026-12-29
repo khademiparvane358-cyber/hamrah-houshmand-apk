@@ -3,8 +3,12 @@ package com.hamrah.houshmand
 import android.content.ContentValues
 import android.content.Context
 import android.app.Activity
+import android.app.AlarmManager
+import android.app.PendingIntent
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.widget.Toast
 import java.io.OutputStreamWriter
 import java.nio.charset.StandardCharsets
@@ -112,6 +116,59 @@ class NativeStorage(context: Context, private val activity: Activity) : SQLiteOp
         } catch (_: Exception) {
             Toast.makeText(activity, "ذخیره فایل ناموفق بود.", Toast.LENGTH_LONG).show()
         }
+    }
+
+    @JavascriptInterface
+    fun hasNotificationPermission(): Boolean {
+        return Build.VERSION.SDK_INT < 33 ||
+            activity.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+    }
+
+    @JavascriptInterface
+    fun requestNotificationPermission(): Boolean {
+        if (Build.VERSION.SDK_INT < 33 || hasNotificationPermission()) return true
+        activity.runOnUiThread {
+            activity.requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 4104)
+        }
+        return false
+    }
+
+    @JavascriptInterface
+    fun scheduleReminder(id: String?, title: String?, triggerAtMillis: Long): Boolean {
+        if (id.isNullOrBlank() || title.isNullOrBlank() || triggerAtMillis <= System.currentTimeMillis() || !hasNotificationPermission()) return false
+        return try {
+            val alarmManager = activity.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            val requestId = id.hashCode()
+            val intent = Intent(activity, PlanReminderReceiver::class.java).apply {
+                putExtra("reminder_id", requestId)
+                putExtra("title", title.take(180))
+            }
+            val pending = PendingIntent.getBroadcast(
+                activity, requestId, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pending)
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    @JavascriptInterface
+    fun cancelReminder(id: String?) {
+        if (id.isNullOrBlank()) return
+        try {
+            val requestId = id.hashCode()
+            val intent = Intent(activity, PlanReminderReceiver::class.java)
+            val pending = PendingIntent.getBroadcast(
+                activity, requestId, intent,
+                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+            )
+            if (pending != null) {
+                (activity.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(pending)
+                pending.cancel()
+            }
+        } catch (_: Exception) { }
     }
 
     @JavascriptInterface
