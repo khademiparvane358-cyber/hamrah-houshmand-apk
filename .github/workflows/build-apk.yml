@@ -27,6 +27,23 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Validate bundled JavaScript syntax
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const { execFileSync } = require('node:child_process');
+          const html = fs.readFileSync('app/src/main/assets/index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+            .map(match => match[1]).filter(source => source.trim());
+          if (!scripts.length) throw new Error('No inline JavaScript found');
+          scripts.forEach((source, index) => {
+            const file = `/tmp/hamrah-inline-${index}.js`;
+            fs.writeFileSync(file, source);
+            execFileSync('node', ['--check', file], { stdio: 'inherit' });
+          });
+          console.log(`Validated ${scripts.length} inline JavaScript blocks.`);
+          NODE
+
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
 
