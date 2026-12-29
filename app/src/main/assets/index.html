@@ -556,9 +556,10 @@ function renderReports(){
  analysis.innerHTML='';if(!Object.keys(groups).length){analysis.innerHTML='<div class="empty">پس از ثبت نتایج، تحلیل درس‌ها نمایش داده می‌شود.</div>';return}
  Object.entries(groups).sort((a,b)=>(b[1].sum/b[1].n)-(a[1].sum/a[1].n)).forEach(([name,g])=>{let p=Math.round(g.sum/g.n);let d=document.createElement('div');d.className='qitem';d.innerHTML=`<div style="display:flex;justify-content:space-between"><strong>${escapeHtml(name)}</strong><b>${fa(p)}٪</b></div><div class="progress"><span style="width:${p}%"></span></div><div class="small">${fa(g.n)} آزمون · بهترین نتیجه ${fa(g.best)}٪</div>`;analysis.append(d)});
 }
-function clearReports(){if((data.settings.confirm!==false)&&!confirm('همه کارنامه‌ها پاک شوند؟'))return;data.reports=[];saveData();renderReports()}
+function clearReports(){if((data.settings.confirm!==false)&&!confirm('همه کارنامه‌ها و نتیجه آزمون‌های آکادمی پاک شوند؟'))return;data.reports=[];if(data.academy&&Array.isArray(data.academy.attempts))data.academy.attempts=data.academy.attempts.filter(a=>a.kind!=='quiz');saveData();renderReports()}
 function exportReport(){
- const rows=[['تاریخ','پایه','درس','تعداد سوال','درست','غلط','بی پاسخ','درصد','وضعیت'],...(data.reports||[]).map(r=>[r.date,r.grade,r.sub,r.total,r.correct,r.wrong,r.blank,r.percent,r.pass?'قبول':'نیاز به مرور'])];
+ const academy=(data.academy?.attempts||[]).filter(a=>a.kind==='quiz').map(a=>({date:new Date(a.date).toLocaleString('fa-IR'),grade:a.grade,sub:a.subject,total:a.total,correct:a.right,wrong:Math.max(0,(a.total||0)-(a.right||0)),blank:0,percent:Number(a.finalPercent??a.percent??0),pass:Number(a.finalPercent??a.percent??0)>=Number(data.settings.passMark||70)}));
+ const rows=[['تاریخ','پایه','درس','تعداد سوال','درست','غلط','بی پاسخ','درصد','وضعیت'],...[...(data.reports||[]),...academy].map(r=>[r.date,r.grade,r.sub,r.total,r.correct,r.wrong,r.blank,r.percent,r.pass?'قبول':'نیاز به مرور'])];
  const csv='\\ufeff'+rows.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\\n');
  downloadTextFile('karname-hamrah-houshmand.csv','text/csv;charset=utf-8',csv);
 }
