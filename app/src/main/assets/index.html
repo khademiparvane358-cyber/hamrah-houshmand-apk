@@ -4,6 +4,38 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10182b">
 <title>همراه هوشمند | سامانه یادگیری پیشرفته</title>
+<script>
+/* Persistent Android SQLite storage with browser fallback for web preview. */
+(function () {
+  const browserStorage = window.localStorage;
+  if (!window.NativeStore) return;
+  const native = window.NativeStore;
+  const api = {
+    getItem(key) {
+      const k = String(key);
+      let value = native.getItem(k);
+      if (value === null || value === undefined) {
+        try {
+          value = browserStorage.getItem(k);
+          if (value !== null) native.setItem(k, value);
+        } catch (_) {}
+      }
+      return value === undefined ? null : value;
+    },
+    setItem(key, value) {
+      const ok = native.setItem(String(key), String(value));
+      if (!ok) throw new Error('ذخیره‌سازی پایگاه داده انجام نشد یا حجم اطلاعات بیش از حد مجاز است.');
+    },
+    removeItem(key) { native.removeItem(String(key)); try { browserStorage.removeItem(String(key)); } catch (_) {} },
+    clear() { native.clear(); try { browserStorage.clear(); } catch (_) {} },
+    key(index) { return index === 0 ? 'hamrah_houshmand_v3' : null; },
+    get length() { return 1; }
+  };
+  try { Object.defineProperty(window, 'localStorage', { configurable: true, value: api }); }
+  catch (error) { console.error('Native SQLite storage bridge unavailable', error); }
+})();
+</script>
+
 <style>
 :root{--bg:#0b1120;--surface:#121d32;--surface2:#192844;--line:#2b3d5e;--text:#f3f6ff;--muted:#aab8d0;--accent:#65dfbd;--accent2:#8da9ff;--bad:#ff8585;--good:#7ce0a8;--shadow:0 16px 45px #0004}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% -15%,#233b60 0,transparent 42%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;line-height:1.85}
