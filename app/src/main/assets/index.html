@@ -384,7 +384,7 @@ function generateQuiz(){
  const requested=+$('quizCount').value,level=$('quizLevel').value,type=$('quizType').value;
  if(!Number.isInteger(requested)||requested<1)return alert('تعداد سؤال معتبر نیست.');
  let sourcePool=bankFor(sub).map((q,i)=>({...q,_source:'نمونه داخلی',_index:i}));
- const authored=(data.academy?.questions||[]).filter(q=>String(q.grade)===String(grade)&&q.subject===sub&&['mcq','truefalse','short'].includes(q.type)&&(type!=='mcq'||q.type!=='short')).map(q=>[q.text,q.type==='truefalse'?['درست','نادرست']:q.type==='short'?[q.answer]:q.opts,q.type==='truefalse'?(q.answer==='درست'?0:1):q.type==='short'?0:Math.max(0,Number(q.answer)-1),q.level||'متوسط',q.explanation||'',{_source:'بانک شخصی',_topic:q.topic||'',_kind:q.type==='short'?'short':'mcq'}]);
+ const authored=(data.academy?.questions||[]).filter(q=>String(q.grade)===String(grade)&&q.subject===sub&&['mcq','truefalse','short'].includes(q.type)&&(type==='short'?q.type==='short':type==='mcq'?q.type!=='short':true)).map(q=>[q.text,q.type==='truefalse'?['درست','نادرست']:q.type==='short'?[q.answer]:q.opts,q.type==='truefalse'?(q.answer==='درست'?0:1):q.type==='short'?0:Math.max(0,Number(q.answer)-1),q.level||'متوسط',q.explanation||'',{_source:'بانک شخصی',_topic:q.topic||'',_kind:q.type==='short'?'short':'mcq'}]);
  sourcePool=sourcePool.concat(authored);
  // شماره‌های این بخش شماره ردیف بانک هستند، نه فصل رسمی کتاب.
  if(scope==='one') sourcePool=sourcePool.slice(Math.max(0,from-1),Math.max(0,from));
