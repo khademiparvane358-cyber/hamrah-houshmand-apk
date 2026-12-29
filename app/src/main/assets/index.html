@@ -220,6 +220,7 @@ function downloadTextFile(fileName, mimeType, contents) {
 <div class="field"><label><input id="settingSound" type="checkbox" style="width:auto"> صدای بازخورد (در صورت پشتیبانی دستگاه)</label></div>
 <div class="field"><label><input id="settingConfirm" type="checkbox" style="width:auto"> تأیید قبل از حذف اطلاعات</label></div>
 </div>
+<div class="notice">در اندروید، با اجازه اعلان، یادآوری هر جلسه حدود پنج دقیقه پیش از شروع حتی پس از بسته‌شدن برنامه ارسال می‌شود. زمان‌بندی ممکن است با محدودیت‌های باتری دستگاه کمی جابه‌جا شود.</div>
 <div class="actions"><button onclick="enablePlanNotifications()">فعال‌کردن یادآوری برنامه</button><button class="primary" onclick="saveSettings()">ذخیره تنظیمات</button><button onclick="importData()">بازیابی پشتیبان</button><button class="danger" onclick="resetAll()">بازنشانی کامل برنامه</button></div><input type="file" id="importFile" accept="application/json" hidden>
 <h3>وضعیت تکمیل پروژه</h3><table class="table"><tr><td>رابط کاربری و صفحات</td><td><span class="tag">آماده</span></td></tr><tr><td>ذخیره‌سازی محلی</td><td><span class="tag">آماده</span></td></tr><tr><td>برنامه‌ریز هفتگی با روزهای در دسترس، تکالیف، اولویت درس ضعیف و اشتباه‌های ثبت‌شده</td><td><span class="tag">الگوریتم محلی فعال</span></td></tr><tr><td>دفتر تحلیل اشتباه‌ها و پیوند با برنامه‌ریزی</td><td><span class="tag">فعال</span></td></tr><tr><td>آزمایشگاه زبان: واژه، دستور، جمله‌سازی و درک مطلب نمونه</td><td><span class="tag">تمرین‌های پایه فعال</span></td></tr><tr><td>یادداشت‌ها، هدف‌گذاری و ثبت زمان مطالعه</td><td><span class="tag">فعال</span></td></tr><tr><td>فلش‌کارت و مرور فاصله‌دار</td><td><span class="tag">فعال؛ کارت‌ها را دانش‌آموز می‌سازد</span></td></tr><tr><td>ساخت آزمون و تصحیح خودکار نمونه</td><td><span class="tag">آماده در محدوده بانک فعلی</span></td></tr><tr><td>کارنامه، میانگین، بهترین نتیجه و تحلیل درس‌ها</td><td><span class="tag">آماده</span></td></tr><tr><td>تنظیمات ظاهر و شیوه آزمون</td><td><span class="tag">آماده</span></td></tr><tr><td>مشاور و راهنمای حل آفلاین</td><td><span class="tag">راهنمای محدود فعال</span></td></tr><tr><td>هوش مصنوعی آنلاین و تحلیل تصویر</td><td><span class="tag">نیازمند API و سرور امن</span></td></tr><tr><td>بانک جامع و فصل‌بندی‌شده مطابق کتاب‌های رسمی</td><td><span class="tag">هنوز تکمیل نشده</span></td></tr></table>
 </div></section>
@@ -522,17 +523,6 @@ function applySettings(){
 // In-app reminder engine. OS-level scheduled notifications require the Android notification/WorkManager layer.
 let planReminderTicker=null;
 const shownPlanReminders=new Set();
-function enablePlanNotifications(){
-  if(planReminderTicker){clearInterval(planReminderTicker);planReminderTicker=null;}
-  const dueNow=()=>{
-    const now=new Date(),today=localDateValue(now),clock=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
-    const due=(data.plans||[]).filter(p=>!p.done&&planStatus(p)!=='done'&&p.date===today&&String(p.time||'')<=clock&&!shownPlanReminders.has(String(p.id)));
-    due.forEach(p=>{shownPlanReminders.add(String(p.id));alert('یادآوری برنامه مطالعه\\n'+p.title+'\\nمدت: '+(p.duration||0)+' دقیقه');});
-  };
-  dueNow();
-  planReminderTicker=setInterval(dueNow,30000);
-  alert('یادآوری داخل برنامه فعال شد. تا وقتی برنامه باز باشد، در زمان جلسه‌ها یادآوری نمایش داده می‌شود. برای اعلان حتی هنگام بسته‌بودن برنامه، پشتیبانی اعلان بومی اندروید هنوز باید اضافه شود.');
-}
 function saveSettings(){
  data.settings.name=$('studentName').value.trim();data.settings.grade=$('defaultGrade').value;
  data.settings.theme=$('themeMode').value;data.settings.fontScale=$('fontScale').value;data.settings.accent=$('accentChoice').value;
