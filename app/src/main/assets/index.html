@@ -419,7 +419,7 @@ function adaptiveMathBank(grade){
 }
 function adaptiveDifficulty(grade,subject){
  const rows=(data.reports||[]).filter(r=>String(r.grade)===String(grade)&&r.sub===subject&&Number.isFinite(Number(r.percent))).slice(0,5);
- const mistakes=(data.mistakes||[]).filter(m=>m.subject===subject&&!m.resolved).length;
+ const mistakes=(data.mistakes||[]).filter(m=>m.subject===subject&&String(m.grade||grade)===String(grade)&&!m.resolved).length;
  if(!rows.length)return mistakes>=3?'آسان':'متوسط';
  const avg=rows.reduce((s,r)=>s+Number(r.percent),0)/rows.length;
  if(avg<55||mistakes>=5)return 'آسان';
