@@ -36,7 +36,7 @@ class PlanReminderReceiver : BroadcastReceiver() {
         )
         val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(context, channelId) else Notification.Builder(context)
         val notification = builder
-            .setSmallIcon(R.drawable.ic_launcher)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("یادآوری مطالعه")
             .setContentText(title)
             .setContentIntent(contentIntent)
