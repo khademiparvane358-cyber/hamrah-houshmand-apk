@@ -82,19 +82,19 @@ jobs:
           mkdir -p dist
           if [ "$ANDROID_SIGNING_MODE" = "release" ]; then
             gradle --no-daemon assembleRelease
-            cp app/build/outputs/apk/release/app-release.apk dist/hamrah-houshmand-1.6.0-release.apk
+            cp app/build/outputs/apk/release/app-release.apk dist/hamrah-houshmand-1.6.1-release.apk
           else
             gradle --no-daemon assembleDebug
-            cp app/build/outputs/apk/debug/app-debug.apk dist/hamrah-houshmand-1.6.0-debug-fresh-install-only.apk
+            cp app/build/outputs/apk/debug/app-debug.apk dist/hamrah-houshmand-1.6.1-debug-fresh-install-only.apk
           fi
 
       - name: Verify APK
         run: |
           set -euo pipefail
           if [ "$ANDROID_SIGNING_MODE" = "release" ]; then
-            APK=dist/hamrah-houshmand-1.6.0-release.apk
+            APK=dist/hamrah-houshmand-1.6.1-release.apk
           else
-            APK=dist/hamrah-houshmand-1.6.0-debug-fresh-install-only.apk
+            APK=dist/hamrah-houshmand-1.6.1-debug-fresh-install-only.apk
           fi
           test -s "$APK"
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
@@ -105,7 +105,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: hamrah-houshmand-1.6.0-${{ env.ANDROID_SIGNING_MODE }}-apk
+          name: hamrah-houshmand-1.6.1-${{ env.ANDROID_SIGNING_MODE }}-apk
           path: dist/*.apk
           if-no-files-found: error
           retention-days: 14
