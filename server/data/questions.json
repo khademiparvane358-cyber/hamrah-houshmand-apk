@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "notice": "Starter schema only. Add reviewed, licensed, curriculum-aligned questions before describing this as an official bank.",
+  "questions": [
+    {
+      "id": "demo-g5-math-001",
+      "grade": 5,
+      "subject": "ریاضی",
+      "chapter": "نمونه آزمایشی",
+      "topic": "کسرها",
+      "difficulty": "متوسط",
+      "type": "mcq",
+      "question": "کدام کسر با ۱/۲ برابر است؟",
+      "options": ["۲/۴", "۱/۳", "۳/۴", "۲/۳"],
+      "answer": "۲/۴",
+      "explanation": "صورت و مخرج ۱/۲ را در ۲ ضرب می‌کنیم و به ۲/۴ می‌رسیم.",
+      "source": "نمونه آموزشی داخلی؛ نه متن رسمی کتاب",
+      "verified": false
+    }
+  ]
+}
