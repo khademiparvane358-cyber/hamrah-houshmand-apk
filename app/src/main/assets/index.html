@@ -82,6 +82,7 @@ function downloadTextFile(fileName, mimeType, contents) {
 <div class="layout">
 <aside class="sidebar">
 <button class="navbtn active" data-page="home">🏠 <span>داشبورد</span></button>
+<button class="navbtn" data-page="profile">👤 <span>حساب کاربری</span></button>
 <button class="navbtn" data-page="academy">🎓 <span>آکادمی همه درس‌ها</span></button>
 <button class="navbtn" data-page="advisor">💬 <span>مشاور تحصیلی</span></button>
 <button class="navbtn" data-page="solver">📷 <span>حل سؤال</span></button>
@@ -107,6 +108,21 @@ function downloadTextFile(fileName, mimeType, contents) {
 <div class="feature"><strong>📅 برنامه‌ریز</strong><span class="small">تنظیم برنامه مطالعه و پیگیری انجام کارها</span><p><button onclick="showPage('planner')">تنظیم برنامه</button></p></div>
 </div></div>
 <div class="notice warning">نسخه فعلی همه ابزارهای محلی را اجرا می‌کند. پاسخ‌گویی هوشمند آزاد و تحلیل واقعی تصویر پس از اتصال API فعال می‌شود.</div>
+</section>
+
+<section id="profile" class="page">
+<div class="hero"><h1>👤 حساب کاربری و پرونده یادگیری</h1><p>پروفایل آموزشی روی همین دستگاه ذخیره می‌شود. این بخش فعلاً حساب آنلاین یا همگام‌سازی ابری نیست.</p><div class="stats"><div class="stat"><b id="profileQuizCount">۰</b><span>آزمون تصحیح‌شده</span></div><div class="stat"><b id="profileStudyMinutes">۰</b><span>دقیقه مطالعه ثبت‌شده</span></div><div class="stat"><b id="profileFlashCount">۰</b><span>فلش‌کارت</span></div><div class="stat"><b id="profileGoalCount">۰</b><span>هدف فعال</span></div></div></div>
+<div class="card"><h2>اطلاعات دانش‌آموز</h2><div class="grid">
+<div class="field"><label>نام و نام خانوادگی نمایشی</label><input id="profileFullName" maxlength="80" placeholder="نام دلخواه"></div>
+<div class="field"><label>پایه تحصیلی</label><select id="profileGrade"></select></div>
+<div class="field"><label>نام مدرسه (اختیاری)</label><input id="profileSchool" maxlength="100" placeholder="نام مدرسه"></div>
+<div class="field"><label>سال تحصیلی</label><input id="profileYear" maxlength="20" placeholder="مثلاً ۱۴۰۵–۱۴۰۶"></div>
+<div class="field"><label>هدف اصلی یادگیری</label><select id="profileGoal"><option>تقویت پایه درسی</option><option>آمادگی امتحان</option><option>افزایش نظم مطالعه</option><option>تسلط بر درس‌های دشوار</option><option>یادگیری عمیق و مفهومی</option></select></div>
+<div class="field"><label>زمان مناسب مطالعه</label><select id="profileTime"><option>صبح</option><option>بعدازظهر</option><option>عصر</option><option>شب</option><option>متغیر</option></select></div>
+</div><div class="field"><label>یادداشت درباره روش یادگیری یا نیاز آموزشی</label><textarea id="profileNotes" maxlength="1000" placeholder="مثلاً توضیح همراه مثال و تمرین مرحله‌ای را ترجیح می‌دهم."></textarea></div>
+<div class="actions"><button class="primary" onclick="saveLearnerProfile()">ذخیره پرونده آموزشی</button><button onclick="renderLearnerProfile()">بازخوانی اطلاعات ذخیره‌شده</button></div><div id="profileSavedStatus" class="small"></div></div>
+<div class="card"><h2>پیشرفت و دستاوردها</h2><div id="profileProgress" class="result"></div><div class="actions"><button onclick="showPage('reports')">مشاهده کارنامه</button><button onclick="showPage('planner')">برنامه‌ریزی مطالعه</button><button onclick="showPage('flashcards')">مرور فلش‌کارت‌ها</button></div></div>
+<div class="notice warning">برای ساخت حساب قابل ورود از چند دستگاه، نیاز به سرور احراز هویت، پایگاه داده کاربران، بازیابی رمز و همگام‌سازی امن است. اطلاعات این نسخه فقط روی همین دستگاه نگهداری می‌شود.</div>
 </section>
 
 <section id="advisor" class="page">
@@ -574,6 +590,27 @@ function clearNoteForm(){$('noteTitle').value='';$('noteBody').value=''}
 function renderNotes(){let box=$('noteList'),q=($('noteSearch')?.value||'').toLowerCase();box.innerHTML='';let arr=data.notes.filter(n=>(n.title+n.body+n.category).toLowerCase().includes(q));if(!arr.length){box.innerHTML='<div class="empty">یادداشتی پیدا نشد.</div>';return}arr.forEach(n=>{let d=document.createElement('div');d.className='qitem';let h=document.createElement('strong');h.textContent=n.title;let tag=document.createElement('span');tag.className='tag';tag.textContent=n.category;let p=document.createElement('p');p.textContent=n.body;let sm=document.createElement('div');sm.className='small';sm.textContent=n.date;let del=document.createElement('button');del.className='danger';del.textContent='حذف';del.onclick=()=>{data.notes=data.notes.filter(x=>x.id!==n.id);saveData();renderNotes()};d.append(h,tag,p,sm,del);box.append(d)})}
 function renderHistory(){let box=$('historyList');if(!box)return;box.innerHTML='';if(!data.history.length){box.innerHTML='<div class="empty">تاریخچه‌ای ثبت نشده است.</div>';return}data.history.forEach(h=>{let d=document.createElement('div');d.className='listitem qitem';d.textContent=`${h.date} — ${h.type}: ${h.detail}`;box.append(d)})}
 function clearHistory(){if(confirm('تاریخچه پاک شود؟')){data.history=[];saveData();renderHistory()}}
+function renderLearnerProfile(){
+ const p=data.learnerProfile||{},$v=id=>$(id);
+ if(!$v('profileFullName'))return;
+ $v('profileFullName').value=p.fullName||data.settings.name||'';
+ $v('profileGrade').value=String(p.grade||data.settings.grade||'7');
+ $v('profileSchool').value=p.school||'';$v('profileYear').value=p.year||'';
+ $v('profileGoal').value=p.goal||'تقویت پایه درسی';$v('profileTime').value=p.time||'متغیر';
+ $v('profileNotes').value=p.notes||'';
+ const exams=(data.reports||[]).length+(data.academy?.attempts||[]).filter(x=>x.kind==='quiz').length;
+ const minutes=(data.focusSessions||[]).reduce((n,x)=>n+Math.max(0,Number(x.minutes)||0),0)+(data.academy?.attempts||[]).filter(x=>x.kind==='study').reduce((n,x)=>n+Math.max(0,Number(x.minutes)||0),0);
+ const activeGoals=(data.goals||[]).filter(x=>!x.done).length,scores=(data.reports||[]).map(x=>Number(x.percent)).filter(Number.isFinite);
+ const avg=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length):null;
+ $v('profileQuizCount').textContent=fa(exams);$v('profileStudyMinutes').textContent=fa(minutes);$v('profileFlashCount').textContent=fa((data.flashcards||[]).length);$v('profileGoalCount').textContent=fa(activeGoals);
+ $v('profileProgress').textContent='نام: '+(p.fullName||data.settings.name||'ثبت نشده')+'\nپایه: '+(p.grade||data.settings.grade||'—')+'\nتعداد آزمون‌های ثبت‌شده: '+exams+'\nمیانگین آزمون‌های استاندارد: '+(avg===null?'هنوز داده‌ای نیست':avg+'٪')+'\nزمان مطالعه ثبت‌شده: '+minutes+' دقیقه\nهدف‌های فعال: '+activeGoals+'\n\nاین آمار از فعالیت‌های ذخیره‌شده روی همین دستگاه محاسبه شده است.';
+}
+function saveLearnerProfile(){
+ const p={fullName:$('profileFullName').value.trim(),grade:$('profileGrade').value,school:$('profileSchool').value.trim(),year:$('profileYear').value.trim(),goal:$('profileGoal').value,time:$('profileTime').value,notes:$('profileNotes').value.trim(),updatedAt:new Date().toISOString()};
+ data.learnerProfile={...(data.learnerProfile||{}),...p};data.settings.name=p.fullName;data.settings.grade=p.grade;saveData();$('studentName').value=p.fullName;$('defaultGrade').value=p.grade;
+ $('profileSavedStatus').textContent='پرونده آموزشی ذخیره شد · '+new Date().toLocaleString('fa-IR');log('به‌روزرسانی پرونده آموزشی','پروفایل دانش‌آموز ذخیره شد.');renderLearnerProfile();
+}
+
 function refreshStats(){$('statNotes').textContent=fa(data.notes.length);$('statPlans').textContent=fa(data.plans.length);$('statQuizzes').textContent=fa(data.quizzes.length);$('statHistory').textContent=fa(data.history.length)}
 function applySettings(){
  const s=data.settings||{};document.body.classList.toggle('light-mode',s.theme==='light');
@@ -636,6 +673,7 @@ $('importFile').addEventListener('change',async e=>{
  e.target.value='';
 });
 function resetAll(){if(confirm('همه یادداشت‌ها، برنامه‌ها و تاریخچه این مرورگر پاک شود؟')){localStorage.removeItem(DBKEY);data=structuredClone(defaultData);saveData();renderNotes();renderPlans();renderHistory();alert('برنامه بازنشانی شد.')}}
+fillGrades('profileGrade');
 function init(){
  $('studentName').value=data.settings.name||'';$('defaultGrade').value=data.settings.grade||'7';
  $('themeMode').value=data.settings.theme||'dark';$('fontScale').value=data.settings.fontScale||'16';$('accentChoice').value=data.settings.accent||'mint';
@@ -972,4 +1010,30 @@ populateExtraSubjects();renderGoals();renderFlashcards();renderFocus();
 })();
 
 </script>
+(function(){
+ window.hamrahExamCoachInstalled=true;
+ const priorGrade=window.gradeQuiz;
+ window.gradeQuiz=function(auto){
+  priorGrade(auto);
+  try{
+   const qz=window.currentQuiz||currentQuiz,record=(data.reports||[])[0],box=document.getElementById('quizOutput');
+   if(!qz||!record||!box||!Array.isArray(record.answers))return;
+   const misses=record.answers.filter(a=>!a.ok),card=document.createElement('div');card.className='card';
+   const h=document.createElement('h3');h.textContent='🎯 مربی پس از آزمون: مسیر جبران و تسلط';card.append(h);
+   const summary=document.createElement('p');summary.textContent=misses.length?'برای '+misses.length+' سؤال نیاز به مرور وجود دارد. پاسخ‌های نادرست و سفید را دوباره بررسی کن.':'عملکرد این آزمون کامل بود؛ برای تثبیت، یک مرور کوتاه و آزمون دشوارتر پیشنهاد می‌شود.';card.append(summary);
+   const list=document.createElement('div');list.className='result';
+   list.textContent=record.answers.map((a,i)=>(i+1)+'. '+(a.ok?'✓ درست':'↻ نیازمند مرور')+' · '+a.question+'\nپاسخ شما: '+(a.chosenText||'بی‌پاسخ')+'\nپاسخ مورد انتظار: '+(a.correctText||'—')+'\nنکته: '+(a.explanation||'پاسخ را با منبع درسی بررسی کن.')).join('\n\n');card.append(list);
+   const action=document.createElement('div');action.className='actions';
+   const plan=document.createElement('button');plan.className='primary';plan.textContent='ساخت برنامه جبرانی ۳ روزه';
+   plan.onclick=()=>{const weak=misses.length?misses:[{question:'مرور نکته‌های کلیدی '+record.sub}];[['بازخوانی مفهوم و پیش‌نیازها',25],['حل دوباره سؤال‌های خطادار و مثال مشابه',30],['آزمون کوتاه و تحلیل خطا',25]].forEach((t,i)=>{const dt=new Date();dt.setDate(dt.getDate()+i+1);data.plans.push({id:Date.now()+Math.random(),title:record.sub+' · '+t[0],date:localDateValue(dt),time:'18:00',duration:t[1],desc:weak.slice(0,8).map(x=>x.question).join(' | '),done:false,status:'pending',smart:true,subject:record.sub,sourceExam:record.id})});saveData();renderPlans();log('برنامه جبرانی پس از آزمون',record.sub+' · ۳ روز');alert('سه جلسه جبرانی به برنامه مطالعه اضافه شد.');};
+   const flash=document.createElement('button');flash.textContent='ساخت فلش‌کارت از نکته‌های خطا';
+   flash.onclick=()=>{misses.slice(0,20).forEach(a=>data.flashcards.unshift({id:Date.now()+Math.random(),grade:record.grade,subject:record.sub,front:'سؤال: '+a.question,back:'پاسخ مورد انتظار: '+(a.correctText||'پاسخ را از کتاب بررسی کن')+'\n'+(a.explanation||''),due:Date.now(),interval:0,reviews:0}));saveData();renderFlashcards();alert(misses.length?'فلش‌کارت‌های مرور ساخته شدند.':'در این آزمون خطایی نبود؛ برای ساخت کارت از بخش فلش‌کارت استفاده کن.');};
+   const report=document.createElement('button');report.textContent='بازکردن تحلیل کامل';report.onclick=()=>showPage('reports');action.append(plan,flash,report);card.append(action);box.append(card);
+  }catch(e){console.error('Post-exam coach error',e)}
+ };
+ const originalShowPage=window.showPage;
+ window.showPage=function(id){originalShowPage(id);if(id==='profile')renderLearnerProfile();};
+ if(document.getElementById('profileGrade')){renderLearnerProfile();}
+})();
+
 </body></html>
