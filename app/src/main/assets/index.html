@@ -510,6 +510,20 @@ function applySettings(){
  document.body.classList.toggle('accent-blue',s.accent==='blue');document.body.classList.toggle('accent-purple',s.accent==='purple');document.body.classList.toggle('accent-orange',s.accent==='orange');
  document.body.classList.toggle('large-text',s.fontScale==='18');document.body.classList.toggle('xlarge-text',s.fontScale==='20');
 }
+// In-app reminder engine. OS-level scheduled notifications require the Android notification/WorkManager layer.
+let planReminderTicker=null;
+const shownPlanReminders=new Set();
+function enablePlanNotifications(){
+  if(planReminderTicker){clearInterval(planReminderTicker);planReminderTicker=null;}
+  const dueNow=()=>{
+    const now=new Date(),today=localDateValue(now),clock=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+    const due=(data.plans||[]).filter(p=>!p.done&&planStatus(p)!=='done'&&p.date===today&&String(p.time||'')<=clock&&!shownPlanReminders.has(String(p.id)));
+    due.forEach(p=>{shownPlanReminders.add(String(p.id));alert('یادآوری برنامه مطالعه\\n'+p.title+'\\nمدت: '+(p.duration||0)+' دقیقه');});
+  };
+  dueNow();
+  planReminderTicker=setInterval(dueNow,30000);
+  alert('یادآوری داخل برنامه فعال شد. تا وقتی برنامه باز باشد، در زمان جلسه‌ها یادآوری نمایش داده می‌شود. برای اعلان حتی هنگام بسته‌بودن برنامه، پشتیبانی اعلان بومی اندروید هنوز باید اضافه شود.');
+}
 function saveSettings(){
  data.settings.name=$('studentName').value.trim();data.settings.grade=$('defaultGrade').value;
  data.settings.theme=$('themeMode').value;data.settings.fontScale=$('fontScale').value;data.settings.accent=$('accentChoice').value;
