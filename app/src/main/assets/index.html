@@ -5,6 +5,11 @@
 <meta name="theme-color" content="#10182b">
 <title>همراه هوشمند | سامانه یادگیری پیشرفته</title>
 <script>
+/* Compatibility fallback for older Android System WebView versions. App data is JSON-safe. */
+if (typeof window.structuredClone !== 'function') window.structuredClone = value => JSON.parse(JSON.stringify(value));
+</script>
+
+<script>
 /* Persistent Android SQLite storage with browser fallback for web preview. */
 (function () {
   const browserStorage = window.localStorage;
