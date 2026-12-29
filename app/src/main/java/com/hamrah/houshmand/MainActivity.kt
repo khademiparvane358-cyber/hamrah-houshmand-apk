@@ -19,7 +19,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        nativeStorage = NativeStorage(applicationContext)
+        nativeStorage = NativeStorage(applicationContext, this)
         webView = WebView(this)
         setContentView(webView)
 
@@ -91,7 +91,9 @@ class MainActivity : Activity() {
     @Deprecated("Deprecated in Android")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == fileRequestCode) {
+        if (requestCode == 4103) {
+            nativeStorage.handleSaveResult(resultCode, data?.data)
+        } else if (requestCode == fileRequestCode) {
             val result = if (resultCode == RESULT_OK) WebChromeClient.FileChooserParams.parseResult(resultCode, data) else null
             fileCallback?.onReceiveValue(result)
             fileCallback = null
