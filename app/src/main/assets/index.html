@@ -936,7 +936,7 @@ populateExtraSubjects();renderGoals();renderFlashcards();renderFocus();
  const previousSendAdvisor=window.sendAdvisor;
  window.sendAdvisor=async function(){
   const message=(document.getElementById('advMessage')?.value||'').trim();
-  const base=String(localStorage.getItem('hamrah_api_base_url')||'').trim().replace(/\\/$/,'');
+  const base=String(localStorage.getItem('hamrah_api_base_url')||'').trim().replace(/\/$/,'');
   if(!message)return alert('پیام را بنویس.');
   if(!base)return previousSendAdvisor();
   const box=document.getElementById('chatLog');
