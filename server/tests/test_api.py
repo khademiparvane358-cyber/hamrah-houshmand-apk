@@ -54,6 +54,26 @@ class ApiTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 422)
 
+    def test_account_register_login_and_cloud_sync(self):
+        payload = {"username": "student_test_01", "password": "SecurePass123!"}
+        registered = client.post("/v1/auth/register", json=payload)
+        self.assertEqual(registered.status_code, 200)
+        token = registered.json()["token"]
+        headers = {"Authorization": f"Bearer {token}"}
+        saved = client.put("/v1/account/data", json={"data": {"notes": [{"text": "test"}]}}, headers=headers)
+        self.assertEqual(saved.status_code, 200)
+        loaded = client.get("/v1/account/data", headers=headers)
+        self.assertEqual(loaded.status_code, 200)
+        self.assertEqual(loaded.json()["data"]["notes"][0]["text"], "test")
+        logged_out = client.post("/v1/auth/logout", headers=headers)
+        self.assertEqual(logged_out.status_code, 200)
+        self.assertEqual(client.get("/v1/account/data", headers=headers).status_code, 401)
+        logged_in = client.post("/v1/auth/login", json=payload)
+        self.assertEqual(logged_in.status_code, 200)
+
+    def test_account_requires_authentication(self):
+        self.assertEqual(client.get("/v1/account/data").status_code, 401)
+
     def test_tutor_returns_clear_configuration_error(self):
         response = client.post("/v1/tutor", json={
             "grade": 5, "subject": "ریاضی", "question": "کسر چیست؟"
