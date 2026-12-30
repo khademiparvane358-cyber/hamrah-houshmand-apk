@@ -55,6 +55,17 @@ body.light-mode{--bg:#edf2f8;--surface:#fff;--surface2:#e7eef8;--line:#c8d4e5;--
 :root{--accent:#65dfbd}
 body.accent-blue{--accent:#72a7ff}body.accent-purple{--accent:#c19aff}body.accent-orange{--accent:#ffb66d}
 body.large-text{font-size:18px}body.xlarge-text{font-size:20px}
+body.light-mode{background:var(--bg)!important;color:var(--text)!important}
+body.light-mode header{background:#ffffffed}
+body.light-mode .hero{background:linear-gradient(120deg,#e3edf9,#f5f8fc);color:var(--text)}
+body.light-mode .stat{background:#f4f7fb;border-color:#d7e0eb}
+body.light-mode input,body.light-mode select,body.light-mode textarea,body.light-mode .result{background:#f7f9fc;color:var(--text);border-color:var(--line)}
+body.light-mode .notice{background:#e5f5f0;color:#17483d}
+body.light-mode .notice.warning{background:#fff4dc;color:#65470d}
+body.light-mode .bubble.user{background:#dce9fa;color:#172b49}
+body.light-mode .bubble.bot{background:#e2f4ee;color:#17483d}
+body.light-mode .navbtn.active{background:#e8eef7}
+body.accent-blue{--accent:#72a7ff}body.accent-purple{--accent:#b58ae8}body.accent-orange{--accent:#e89b48}
 #quizTimer{font-weight:bold;font-size:18px}
 .report-row{display:grid;grid-template-columns:1.3fr .7fr .7fr;gap:8px;align-items:center;padding:10px;border-bottom:1px solid var(--line)}
 .progress{height:9px;background:#26364f;border-radius:10px;overflow:hidden}.progress>span{display:block;height:100%;background:var(--accent)}
@@ -111,6 +122,12 @@ function downloadTextFile(fileName, mimeType, contents) {
 </section>
 
 <section id="profile" class="page">
+<div class="card" id="accountCard"><h2>حساب آنلاین همراه هوشمند</h2><p class="muted">با ساخت حساب، اطلاعات آموزشی را روی سرور ذخیره کن و پس از ورود در دستگاه دیگر بازیابی کن.</p>
+<div class="grid"><div class="field"><label>نام کاربری</label><input id="accountUsername" autocomplete="username" minlength="3" maxlength="32" placeholder="حداقل ۳ نویسه"></div><div class="field"><label>رمز عبور</label><input id="accountPassword" type="password" autocomplete="current-password" minlength="10" maxlength="128" placeholder="حداقل ۱۰ نویسه"></div></div>
+<div class="actions"><button class="primary" onclick="hhRegister()">ساخت حساب</button><button onclick="hhLogin()">ورود</button><button onclick="hhLogout()">خروج از حساب</button></div>
+<div class="result" id="accountStatus">برای استفاده از حساب آنلاین، ابتدا آدرس HTTPS سرور را در بخش «حل سؤال» ثبت کن.</div>
+<div class="actions"><button onclick="hhSyncNow()">همگام‌سازی اطلاعات این دستگاه</button><button onclick="hhLoadCloud()">بازیابی اطلاعات از حساب</button></div>
+<p class="small">رمز عبور در برنامه ذخیره نمی‌شود. برای ورود و همگام‌سازی باید سرور احراز هویت نسخه جدید مستقر و آدرس آن تنظیم شده باشد.</p></div>
 <div class="hero"><h1>👤 حساب کاربری و پرونده یادگیری</h1><p>پروفایل آموزشی روی همین دستگاه ذخیره می‌شود. این بخش فعلاً حساب آنلاین یا همگام‌سازی ابری نیست.</p><div class="stats"><div class="stat"><b id="profileQuizCount">۰</b><span>آزمون تصحیح‌شده</span></div><div class="stat"><b id="profileStudyMinutes">۰</b><span>دقیقه مطالعه ثبت‌شده</span></div><div class="stat"><b id="profileFlashCount">۰</b><span>فلش‌کارت</span></div><div class="stat"><b id="profileGoalCount">۰</b><span>هدف فعال</span></div></div></div>
 <div class="card"><h2>اطلاعات دانش‌آموز</h2><div class="grid">
 <div class="field"><label>نام و نام خانوادگی نمایشی</label><input id="profileFullName" maxlength="80" placeholder="نام دلخواه"></div>
@@ -613,9 +630,15 @@ function saveLearnerProfile(){
 
 function refreshStats(){$('statNotes').textContent=fa(data.notes.length);$('statPlans').textContent=fa(data.plans.length);$('statQuizzes').textContent=fa(data.quizzes.length);$('statHistory').textContent=fa(data.history.length)}
 function applySettings(){
- const s=data.settings||{};document.body.classList.toggle('light-mode',s.theme==='light');
- document.body.classList.toggle('accent-blue',s.accent==='blue');document.body.classList.toggle('accent-purple',s.accent==='purple');document.body.classList.toggle('accent-orange',s.accent==='orange');
- document.body.classList.toggle('large-text',s.fontScale==='18');document.body.classList.toggle('xlarge-text',s.fontScale==='20');
+ const s=data.settings||{};
+ const light=s.theme==='light'||(s.theme==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);
+ document.body.classList.toggle('light-mode',light);
+ document.body.classList.toggle('accent-blue',s.accent==='blue');
+ document.body.classList.toggle('accent-purple',s.accent==='purple');
+ document.body.classList.toggle('accent-orange',s.accent==='orange');
+ document.body.classList.toggle('large-text',s.fontScale==='18');
+ document.body.classList.toggle('xlarge-text',s.fontScale==='20');
+ document.body.style.fontSize=['14','16','18','20'].includes(String(s.fontScale))?String(s.fontScale)+'px':'';
 }
 // In-app reminder engine. OS-level scheduled notifications require the Android notification/WorkManager layer.
 let planReminderTicker=null;
@@ -784,7 +807,7 @@ populateExtraSubjects();renderGoals();renderFlashcards();renderFocus();
     data.settings.name=$('studentName').value.trim();data.settings.grade=$('defaultGrade').value;data.settings.theme=$('themeMode').value;data.settings.fontScale=$('fontScale').value;data.settings.accent=$('accentChoice').value;data.settings.examMinutes=$('defaultExamMinutes').value;data.settings.passMark=$('passMark').value;data.settings.shuffle=$('settingShuffle').checked;data.settings.explain=$('settingExplain').checked;data.settings.sound=$('settingSound').checked;data.settings.confirm=$('settingConfirm').checked;
     saveData();applySettings();const grade=String(data.settings.grade);['advGrade','solveGrade','quizGrade','flashGrade','smartGrade','coachGrade','acGrade','acMistGrade'].forEach(id=>{if($(id))$(id).value=grade});[['solveSubject',subjectsFor(grade)],['mistakeSubject',subjectsFor(grade)],['smartWeak',subjectsFor(grade)],['smartStrong',subjectsFor(grade)],['smartExamSubject',subjectsFor(grade)],['coachSubject',subjectsFor(grade)],['focusSubject',subjectsFor(grade)],['goalSubject',subjectsFor(grade)],['flashSubject',subjectsFor(grade)],['acSubject',subjectsFor(grade)],['acMistSubject',subjectsFor(grade)],['acSessionSubject',subjectsFor(grade)]].forEach(([id,items])=>{if($(id))setOptions(id,items)});$('quizMinutes').value=data.settings.examMinutes;updateQuizSubjects();if(typeof acShowLessons==='function'){acShowLessons();acRenderQuestions();acRenderAnalysis()}alert('تنظیمات ذخیره و پایه پیش‌فرض در بخش‌های مرتبط اعمال شد.');
   };
-  window.applySettings=function(){const s=data.settings||{};let light=s.theme==='light'||(s.theme==='system'&&matchMedia('(prefers-color-scheme: light)').matches);document.body.classList.toggle('light-mode',light);document.body.classList.toggle('accent-blue',s.accent==='blue');document.body.classList.toggle('accent-purple',s.accent==='purple');document.body.classList.toggle('accent-orange',s.accent==='orange');document.body.classList.toggle('large-text',s.fontScale==='18');document.body.classList.toggle('xlarge-text',s.fontScale==='20');document.body.style.fontSize=['14','16','18','20'].includes(String(s.fontScale))?s.fontScale+'px':'';};
+  window.applySettings=applySettings;
   window.resetAll=function(){let ask=data.settings.confirm!==false;if(ask&&!confirm('همه یادداشت‌ها، برنامه‌ها، آزمون‌ها و کارنامه‌های این دستگاه پاک شوند؟'))return;window.NativeStore?.cancelAllReminders();localStorage.removeItem(DBKEY);data=structuredClone(defaultData);saveData();renderNotes();renderMistakes();renderPlans();renderHistory();renderReports();refreshStats();alert('اطلاعات محلی پاک شد.');};
   // Make answer-option shuffling respect the setting and preserve the answer index.
   const oldGenerate=window.generateQuiz;
@@ -841,7 +864,13 @@ populateExtraSubjects();renderGoals();renderFlashcards();renderFocus();
   document.addEventListener('DOMContentLoaded',()=>{});
   window.addEventListener('storage',e=>{if(e.key===DBKEY){data=loadData();refreshStats();renderNotes();renderPlans();renderHistory();renderReports()}});
   window.exportReport=window.exportReport;
-  applySettings();schedulePlanAlerts();
+  applySettings();
+   const settingFields={studentName:'name',defaultGrade:'grade',themeMode:'theme',fontScale:'fontScale',accentChoice:'accent',defaultExamMinutes:'examMinutes',passMark:'passMark'};
+   Object.entries(settingFields).forEach(([id,key])=>{if($(id))$(id).value=String(data.settings[key]??defaultData.settings[key])});
+   ['settingShuffle','settingExplain','settingSound','settingConfirm'].forEach((id)=>{const key={settingShuffle:'shuffle',settingExplain:'explain',settingSound:'sound',settingConfirm:'confirm'}[id];if($(id))$(id).checked=data.settings[key]!==false});
+   ['themeMode','fontScale','accentChoice'].forEach(id=>$(id)?.addEventListener('change',()=>{const key={themeMode:'theme',fontScale:'fontScale',accentChoice:'accent'}[id];data.settings[key]=$(id).value;saveData();applySettings()}));
+   window.matchMedia?.('(prefers-color-scheme: light)').addEventListener?.('change',()=>{if(data.settings.theme==='system')applySettings()});
+   schedulePlanAlerts();
 })();
 
 </script>
@@ -1038,3 +1067,35 @@ populateExtraSubjects();renderGoals();renderFlashcards();renderFocus();
 </script>
 
 </body></html>
+
+<script>
+(function(){
+ const tokenKey='hh_account_token', base=()=>String(localStorage.getItem('hamrah_api_base_url')||'').trim().replace(/\\/$/,'');
+ const token=()=>localStorage.getItem(tokenKey)||'';
+ const status=(v)=>{const e=document.getElementById('accountStatus');if(e)e.textContent=v};
+ async function call(path,method='GET',body){
+  if(!base())throw Error('ابتدا آدرس HTTPS سرور را در بخش حل سؤال ذخیره کن.');
+  const headers={'Content-Type':'application/json'};if(token())headers.Authorization='Bearer '+token();
+  const r=await fetch(base()+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});
+  let d={};try{d=await r.json()}catch(_){}
+  if(!r.ok)throw Error(d.detail||'درخواست انجام نشد ('+r.status+')');
+  return d;
+ }
+ window.hhRegister=async function(){const username=document.getElementById('accountUsername').value.trim(),password=document.getElementById('accountPassword').value;
+  try{const d=await call('/v1/auth/register','POST',{username,password});localStorage.setItem(tokenKey,d.token);document.getElementById('accountPassword').value='';status('حساب ساخته شد. اکنون اطلاعات این دستگاه را همگام‌سازی کن.');}
+  catch(e){status(e.message)}
+ };
+ window.hhLogin=async function(){const username=document.getElementById('accountUsername').value.trim(),password=document.getElementById('accountPassword').value;
+  try{const d=await call('/v1/auth/login','POST',{username,password});localStorage.setItem(tokenKey,d.token);document.getElementById('accountPassword').value='';status('ورود موفق بود. برای دریافت اطلاعات ابری، «بازیابی اطلاعات از حساب» را بزن.');}
+  catch(e){status(e.message)}
+ };
+ window.hhLogout=async function(){try{if(token())await call('/v1/auth/logout','POST');}catch(_){}localStorage.removeItem(tokenKey);status('از حساب خارج شدی. اطلاعات محلی این دستگاه پاک نمی‌شود.')};
+ window.hhSyncNow=async function(){if(!token())return status('ابتدا وارد حساب شو.');try{await call('/v1/account/data','PUT',{data:window.data});status('همگام‌سازی انجام شد. اطلاعات فعلی دستگاه در حساب ذخیره شد.')}catch(e){status(e.message)}};
+ window.hhLoadCloud=async function(){if(!token())return status('ابتدا وارد حساب شو.');if(!confirm('اطلاعات فعلی این دستگاه با نسخه ذخیره‌شده در حساب جایگزین می‌شود. ادامه می‌دهی؟'))return;
+  try{const d=await call('/v1/account/data');if(!d.data)return status('هنوز نسخه پشتیبان ابری در حساب وجود ندارد.');
+   localStorage.setItem('hamrah_houshmand_v3',JSON.stringify(d.data));location.reload();
+  }catch(e){status(e.message)}
+ };
+ document.addEventListener('DOMContentLoaded',()=>{if(token())status('توکن حساب روی این دستگاه موجود است؛ برای بررسی ورود، همگام‌سازی را اجرا کن.')});
+})();
+</script>
