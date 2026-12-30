@@ -1,5 +1,9 @@
 import json
 import os
+import re
+import secrets
+import hashlib
+import hmac
 import sqlite3
 import threading
 import time
@@ -7,6 +11,7 @@ from collections import defaultdict, deque
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Literal
+from datetime import datetime, timedelta, timezone
 
 import httpx
 from fastapi import FastAPI, Header, HTTPException, Query, Request
@@ -56,6 +61,16 @@ def init_db():
           options_json TEXT NOT NULL DEFAULT '[]', answer TEXT NOT NULL,
           explanation TEXT NOT NULL DEFAULT '', source TEXT NOT NULL DEFAULT '',
           verified INTEGER NOT NULL DEFAULT 0)""")
+        con.execute("""CREATE TABLE IF NOT EXISTS users (
+          id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+          password_hash TEXT NOT NULL, created_at TEXT NOT NULL)""")
+        con.execute("""CREATE TABLE IF NOT EXISTS sessions (
+          token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          expires_at TEXT NOT NULL, created_at TEXT NOT NULL)""")
+        con.execute("""CREATE TABLE IF NOT EXISTS user_data (
+          user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+          payload_json TEXT NOT NULL, updated_at TEXT NOT NULL)""")
+        con.execute("PRAGMA foreign_keys=ON")
         count = con.execute("SELECT COUNT(*) FROM questions").fetchone()[0]
         if count == 0:
             seed = json.loads((ROOT / "data" / "questions.json").read_text(encoding="utf-8"))
@@ -95,6 +110,15 @@ class TutorRequest(BaseModel):
     difficulty: Literal["آسان", "متوسط", "سخت", "ترکیبی"] = "ترکیبی"
 
 
+class AuthInput(BaseModel):
+    username: str = Field(min_length=3, max_length=32, pattern=r"^[A-Za-z0-9_.-]+$")
+    password: str = Field(min_length=10, max_length=128)
+
+
+class AccountDataInput(BaseModel):
+    data: dict
+
+
 class QuestionIn(BaseModel):
     id: str = Field(min_length=1, max_length=100)
     grade: int = Field(ge=1, le=9)
@@ -109,6 +133,117 @@ class QuestionIn(BaseModel):
     explanation: str = Field(default="", max_length=3000)
     source: str = Field(default="", max_length=300)
     verified: bool = False
+
+
+
+# Account authentication: password hashes use PBKDF2; bearer tokens are random and
+# only their SHA-256 hashes are stored server-side. Deploy behind HTTPS.
+def password_digest(password: str, salt: bytes | None = None) -> str:
+    salt = salt or secrets.token_bytes(16)
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, 310000)
+    return salt.hex() + "$" + digest.hex()
+
+
+def password_matches(password: str, encoded: str) -> bool:
+    try:
+        salt_hex, expected = encoded.split("$", 1)
+        actual = password_digest(password, bytes.fromhex(salt_hex)).split("$", 1)[1]
+        return hmac.compare_digest(actual, expected)
+    except (ValueError, TypeError):
+        return False
+
+
+def issue_session(user_id: int) -> str:
+    raw = secrets.token_urlsafe(48)
+    digest = hashlib.sha256(raw.encode()).hexdigest()
+    now = datetime.now(timezone.utc)
+    with db() as con:
+        con.execute("DELETE FROM sessions WHERE expires_at < ?", (now.isoformat(),))
+        con.execute("INSERT INTO sessions(token_hash,user_id,expires_at,created_at) VALUES(?,?,?,?)",
+                    (digest, user_id, (now + timedelta(days=30)).isoformat(), now.isoformat()))
+    return raw
+
+
+def authenticated_user(authorization: str | None) -> sqlite3.Row:
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(401, "ابتدا وارد حساب کاربری شو.")
+    raw = authorization[7:].strip()
+    if not raw or len(raw) > 200:
+        raise HTTPException(401, "نشست ورود معتبر نیست.")
+    digest = hashlib.sha256(raw.encode()).hexdigest()
+    now = datetime.now(timezone.utc).isoformat()
+    with db() as con:
+        row = con.execute("""SELECT u.id,u.username FROM sessions s JOIN users u ON u.id=s.user_id
+          WHERE s.token_hash=? AND s.expires_at>?""", (digest, now)).fetchone()
+    if not row:
+        raise HTTPException(401, "نشست ورود منقضی شده؛ دوباره وارد شو.")
+    return row
+
+
+@app.post("/v1/auth/register")
+def register_account(body: AuthInput):
+    if len(body.password) < 10:
+        raise HTTPException(422, "رمز عبور باید حداقل ۱۰ نویسه داشته باشد.")
+    now = datetime.now(timezone.utc).isoformat()
+    try:
+        with db() as con:
+            cur = con.execute("INSERT INTO users(username,password_hash,created_at) VALUES(?,?,?)",
+                              (body.username, password_digest(body.password), now))
+            user_id = cur.lastrowid
+    except sqlite3.IntegrityError:
+        raise HTTPException(409, "این نام کاربری قبلاً ثبت شده است.")
+    return {"token": issue_session(user_id), "username": body.username, "expires_in_days": 30}
+
+
+@app.post("/v1/auth/login")
+def login_account(body: AuthInput):
+    with db() as con:
+        row = con.execute("SELECT id,username,password_hash FROM users WHERE username=? COLLATE NOCASE",
+                          (body.username,)).fetchone()
+    if not row or not password_matches(body.password, row["password_hash"]):
+        raise HTTPException(401, "نام کاربری یا رمز عبور اشتباه است.")
+    return {"token": issue_session(row["id"]), "username": row["username"], "expires_in_days": 30}
+
+
+@app.get("/v1/auth/me")
+def account_me(authorization: str | None = Header(default=None)):
+    user = authenticated_user(authorization)
+    return {"id": user["id"], "username": user["username"]}
+
+
+@app.post("/v1/auth/logout")
+def logout_account(authorization: str | None = Header(default=None)):
+    if not authorization or not authorization.startswith("Bearer "):
+        return {"ok": True}
+    digest = hashlib.sha256(authorization[7:].strip().encode()).hexdigest()
+    with db() as con:
+        con.execute("DELETE FROM sessions WHERE token_hash=?", (digest,))
+    return {"ok": True}
+
+
+@app.get("/v1/account/data")
+def get_account_data(authorization: str | None = Header(default=None)):
+    user = authenticated_user(authorization)
+    with db() as con:
+        row = con.execute("SELECT payload_json,updated_at FROM user_data WHERE user_id=?",
+                          (user["id"],)).fetchone()
+    if not row:
+        return {"data": None, "updated_at": None}
+    return {"data": json.loads(row["payload_json"]), "updated_at": row["updated_at"]}
+
+
+@app.put("/v1/account/data")
+def put_account_data(body: AccountDataInput, authorization: str | None = Header(default=None)):
+    user = authenticated_user(authorization)
+    payload = json.dumps(body.data, ensure_ascii=False, separators=(",", ":"))
+    if len(payload.encode("utf-8")) > 2_000_000:
+        raise HTTPException(413, "حجم اطلاعات بیشتر از ۲ مگابایت است.")
+    now = datetime.now(timezone.utc).isoformat()
+    with db() as con:
+        con.execute("""INSERT INTO user_data(user_id,payload_json,updated_at) VALUES(?,?,?)
+          ON CONFLICT(user_id) DO UPDATE SET payload_json=excluded.payload_json,updated_at=excluded.updated_at""",
+                    (user["id"], payload, now))
+    return {"ok": True, "updated_at": now, "bytes": len(payload.encode("utf-8"))}
 
 
 @app.get("/")
