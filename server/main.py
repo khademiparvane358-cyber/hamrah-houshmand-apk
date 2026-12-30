@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent
 DB_PATH = Path(os.getenv("DATABASE_PATH", str(ROOT / "data" / "hamrah.db")))
 DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 MAX_CHARS = max(100, min(int(os.getenv("MAX_REQUEST_CHARS", "12000")), 30000))
-MODEL = os.getenv("OPENAI_MODEL", "gpt-6-luna")
+MODEL = os.getenv("OPENAI_MODEL", "gpt-4.1-mini")
 MAX_OUTPUT_TOKENS = max(256, min(int(os.getenv("OPENAI_MAX_OUTPUT_TOKENS", "3000")), 8000))
 RATE_LIMIT = max(1, int(os.getenv("TUTOR_RATE_LIMIT_PER_MINUTE", "20")))
 
