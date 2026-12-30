@@ -1070,7 +1070,7 @@ populateExtraSubjects();renderGoals();renderFlashcards();renderFocus();
 
 <script>
 (function(){
- const tokenKey='hh_account_token', base=()=>String(localStorage.getItem('hamrah_api_base_url')||'').trim().replace(/\\/$/,'');
+ const tokenKey='hh_account_token', base=()=>String(localStorage.getItem('hamrah_api_base_url')||'').trim().replace(/\/$/,'');
  const token=()=>localStorage.getItem(tokenKey)||'';
  const status=(v)=>{const e=document.getElementById('accountStatus');if(e)e.textContent=v};
  async function call(path,method='GET',body){
